@@ -30,8 +30,8 @@ Photographs taken on a real Nintendo DSi, showing the in-game menu and experimen
 
 | Area | Limitation |
 | --- | --- |
-| Pokémon | Minor background scrolling irregularities during movement. |
-| Harry Potter | Occasional shimmer and audio crackling, including with the menu enabled but closed. |
+| Pokémon | Slight motion jitter during background scrolling. |
+| Harry Potter | Motion jitter and occasional audio crackling, including with the menu enabled but closed. |
 | Display scaling | Fit, Stretch and anti-shimmer modes are experimental; behavior may vary by game. |
 | In-game menu | May affect performance in some titles. |
 | Color profiles | Live switching is not supported in all rendering modes. |
