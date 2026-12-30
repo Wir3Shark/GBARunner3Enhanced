@@ -50,6 +50,7 @@ For troubleshooting, compare with Native mode and the menu disabled.
 {
   "displaySettings": {
     "gbaScreen": "top",
+    "gbaDisplayGamma": 0,
     "scalingMode": "native",
     "antiShimmerMode": "focus",
     "enableCoherentFit": false,
@@ -64,7 +65,7 @@ For troubleshooting, compare with Native mode and the menu disabled.
 }
 ```
 
-Press **X** in-game to open or close the menu. Use touch to select controls. Brightness, compatible color profiles and CPU clock can change on the go.
+Press **X** in-game to open or close the menu. Use touch to select controls. Brightness, compatible color profiles and CPU clock can change on the go. Gamma is configured in JSON only: `gbaDisplayGamma` ranges from 0 (brightest) to 4 (darkest) when color correction is enabled. To try Vivid, select it in the menu or set `gbaColorCorrection` to `vivid` in JSON.
 
 Advanced page 1 contains scaling, anti-shimmer, Coherent Fit, alignment and frame. Pages 2 and 3 contain preferences and performance settings. These apply on the next game launch. Resume or confirmed Exit saves settings. The separate `/_gba/gbarunner3-menu.cfg` may override JSON settings; back up or rename only that file to return to JSON defaults.
 
