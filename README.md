@@ -13,6 +13,15 @@ An experimental fork of [GBARunner3](https://github.com/Gericom/GBARunner3), mai
 - Clock and battery status, an Advanced menu for restart-required display and core settings, and persistent menu preferences.
 - Existing color presets plus Vivid, a neutral chroma-enhancing profile. Vivid is not currently based on the AGB-001 correction profile.
 
+## Screenshots
+
+Photographs taken on a real Nintendo DSi, showing the in-game menu and experimental display settings.
+
+| Quick menu | Fit with custom bezel | Stretch |
+| --- | --- | --- |
+| ![Quick menu on DSi](docs/screenshots/quick-menu.webp) | ![Fit and custom bezel on DSi](docs/screenshots/fit-custom-frame.webp) | ![Stretch and scaling options on DSi](docs/screenshots/stretch-mode.webp) |
+
+
 ## Compatibility and known limitations
 
 Hardware testing so far has primarily been on DSi. These are observations from the preceding test builds, not a comprehensive game compatibility list or certification of this exact version.
