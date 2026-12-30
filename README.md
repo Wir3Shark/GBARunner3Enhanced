@@ -4,6 +4,10 @@ An experimental fork of [GBARunner3](https://github.com/Gericom/GBARunner3), mai
 
 **Current development version: v0.16.4 (preview).** The source has passed host regression tests. A devkitARM build and physical DSi confirmation of this exact version are still required before calling it a stable release.
 
+## Caution
+
+This is experimental homebrew, provided as-is and without guarantees. Use it at your own risk and back up your saves and settings before use. Stop using it if your console behaves abnormally or overheats. The maintainer is not responsible for lost data, crashes, or damage to your console, including hardware failure.
+
 ## What's included
 
 - Native (240×160), aspect-ratio Fit and experimental Stretch display modes.
