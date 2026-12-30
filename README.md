@@ -24,12 +24,16 @@ Photographs taken on a real Nintendo DSi, showing the in-game menu and experimen
 
 ## Known limitations
 
-- Minor scrolling irregularities, shimmer or occasional audio crackle in some games.
-- Experimental scaling and the in-game menu may affect performance or compatibility.
-- Live color profile switching is not supported in all rendering modes.
-- Tested primarily on DSi; wider hardware and game compatibility testing is ongoing.
+| Area | Limitation |
+| --- | --- |
+| Pokémon | Minor background scrolling irregularities during movement. |
+| Harry Potter | Occasional shimmer and audio crackling, including with the menu enabled but closed. |
+| Display scaling | Fit, Stretch and anti-shimmer modes are experimental; behavior may vary by game. |
+| In-game menu | May affect performance in some titles. |
+| Color profiles | Live switching is not supported in all rendering modes. |
+| Compatibility | Primarily tested on DSi; other hardware and games require further testing. |
 
-Use Native mode with the menu disabled as the troubleshooting baseline.
+For troubleshooting, compare with Native mode and the menu disabled.
 
 ## Install and try
 
