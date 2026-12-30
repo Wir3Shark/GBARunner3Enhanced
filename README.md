@@ -22,23 +22,14 @@ Photographs taken on a real Nintendo DSi, showing the in-game menu and experimen
 | ![Quick menu on DSi](docs/screenshots/quick-menu.webp) | ![Fit and custom bezel on DSi](docs/screenshots/fit-custom-frame.webp) | ![Stretch and scaling options on DSi](docs/screenshots/stretch-mode.webp) |
 
 
-## Compatibility and known limitations
+## Known limitations
 
-Hardware testing so far has primarily been on DSi. These are observations from the preceding test builds, not a comprehensive game compatibility list or certification of this exact version.
+- Minor scrolling irregularities, shimmer or occasional audio crackle in some games.
+- Experimental scaling and the in-game menu may affect performance or compatibility.
+- Live color profile switching is not supported in all rendering modes.
+- Tested primarily on DSi; wider hardware and game compatibility testing is ongoing.
 
-| Area | Status |
-| --- | --- |
-| Native display, core gameplay, touch controls, settings persistence and exit/recovery | Working in the tested scenarios on earlier builds; retest v0.16.4 |
-| Castlevania | Previous HUD wobble, shimmer and black-background regression no longer observed in user testing |
-| Pokémon | Playable; slight unevenness of scrolling backgrounds during movement remains |
-| Harry Potter | Playable; occasional visible shimmer and minor audio crackles remain, including in Native mode when the menu is enabled |
-| Menu performance | Improved idle path and touch rendering; capture/audio contention still needs hardware investigation |
-| X/Y navigation | X toggles the menu. Y is disabled in the normal touch-first path. Button fallback and explicit debug navigation remain available; prior button navigation caused visible lines and audio drops |
-| Scaling and bezels | Experimental; compatibility across tile/VRAM and bitmap/FIFO rendering needs broader testing |
-| Color | Live switching is tile/VRAM-only; AGB-001 with enhanced chroma and bright whites at gamma 0 is a planned improvement |
-| Other hardware / games | More testing needed; not claiming identical behavior across DS, DSi XL, or other models |
-
-Our priority is global performance and compatibility: improvements should not correct one title at the expense of another. Native mode with the menu disabled is the best baseline for reproducing rendering or audio issues.
+Use Native mode with the menu disabled as the troubleshooting baseline.
 
 ## Install and try
 
