@@ -99,6 +99,7 @@ Open an [issue](https://github.com/Wir3Shark/GBARunner3Enhanced/issues) with you
 
 - **Gericom and contributors** — original [GBARunner3](https://github.com/Gericom/GBARunner3), its architecture, and libtwl.
 - **Wir3Shark** — Enhanced fork and hardware testing.
+- **[u/lukewarmpork](https://www.reddit.com/r/SBCGaming/comments/1oci7c0/made_a_holographic_game_boy_advanced_logo_good/)** — original holographic logo artwork used in the optional frame pack, shared by its creator under CC0. The underlying Game Boy Advance logo belongs to Nintendo.
 - hunterk and Pokefan531 — original color profile values, credited in the inherited color-correction source.
 
 The upstream Git history and libtwl submodule are preserved. Existing copyright and license notices remain with their respective code. This is an independent experimental fork, not an official upstream release.
