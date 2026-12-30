@@ -2,6 +2,7 @@
 #include <algorithm>
 #include "ColorLut.h"
 #include "GammaLut.h"
+#include "cp15.h"
 
 // Based on https://gist.github.com/profi200/bfa7be60b3eecb8c43f59000f626c743
 
@@ -49,6 +50,27 @@ static constexpr u16 packToRGB5(fix32<12> r, fix32<12> g, fix32<12> b)
     return (b5 << 10) | ((g6 >> 1) << 5) | r5 | (g6 << 15); // bit 15 = extra green bit
 }
 
+// Increase chroma around weighted RGB luma; constrain one common gain
+// to the RGB gamut rather than clipping individual channels. This keeps
+// gray/white/black neutral, and preserves luma before RGB555/6 rounding.
+[[gnu::section(".ewram.text"), gnu::noinline]]
+static u16 applyVivid(int r, int g, int b, int gammaIndex)
+{
+    // Gamma 0 is the brightest setting: retain the native tone curve.
+    if (gammaIndex > 0)
+    {
+        r = gGammaLut.Decode(gGammaLut.Encode(r), gammaIndex);
+        g = gGammaLut.Decode(gGammaLut.Encode(g), gammaIndex);
+        b = gGammaLut.Decode(gGammaLut.Encode(b), gammaIndex);
+    }
+    const int y = (77*r + 150*g + 29*b + 128) >> 8;
+    const int hi = std::max({r,g,b}), lo = std::min({r,g,b});
+    int gain = 320; // up to +25% saturation
+    if (hi > y) gain = std::min(gain, ((255-y)*256)/(hi-y));
+    if (lo < y) gain = std::min(gain, (y*256)/(y-lo));
+    return packToRGB5(y + (r-y)*gain/256, y + (g-y)*gain/256, y + (b-y)*gain/256);
+}
+
 // Main Function
 static u16 applyColorCorrection(const u16 rgb5, const ColorProfile* preset, int gammaIndex)
 {
@@ -61,6 +83,8 @@ static u16 applyColorCorrection(const u16 rgb5, const ColorProfile* preset, int 
     int r8 = (r5 * 255) / 31;
     int g8 = (g5 * 255) / 31;
     int b8 = (b5 * 255) / 31;
+
+    if (preset->vivid) return applyVivid(r8, g8, b8, gammaIndex);
 
     // Convert to non-linear gamma (encode)
     fix32<12> rLin = gGammaLut.Encode(r8);
@@ -100,4 +124,33 @@ void clut_disableColorCorrection()
     {
         gColorLut[i] = i;
     }
+}
+
+// The two ARM palette stores load the LUT base directly from these
+// mutable ITCM data words (initialized to gColorLut at startup).
+extern "C" {
+    extern const u16* volatile memu_paletteLut16;
+    extern const u16* volatile memu_paletteLut32;
+    extern u16 gShadowPalette[512];
+}
+
+[[gnu::section(".ewram.text"), gnu::noinline]]
+void clut_buildColorCorrectionRange(u16* destination, const ColorProfile* preset,
+    int gammaIndex, unsigned first, unsigned end)
+{
+    for (unsigned i = first; i < end; ++i)
+        destination[i] = preset ? applyColorCorrection(i, preset, gammaIndex) : i;
+}
+
+[[gnu::section(".ewram.text"), gnu::noinline]]
+void clut_activateColorCorrectionLut(u16* lut)
+{
+    // Same ARM9, IRQ context: no guest palette stores run while both bases
+    // and the main palette are updated. No DMA or new instruction patching.
+    memu_paletteLut16 = lut;
+    memu_paletteLut32 = lut;
+    auto* palette = reinterpret_cast<vu16*>(0x05000000);
+    for (unsigned i = 0; i < 512; ++i)
+        palette[i] = lut[gShadowPalette[i] & 0x7FFF];
+    dc_drainWriteBuffer();
 }

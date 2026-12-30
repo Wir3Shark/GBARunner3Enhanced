@@ -26,3 +26,11 @@ void sysipc_setBottomBacklight(bool enabled)
     while (ipc_isRecvFifoEmpty());
     ipc_recvWordDirect();
 }
+
+void sysipc_registerBottomMenu(const void* shared)
+{
+    const u32 offset = (reinterpret_cast<u32>(shared) - 0x02000000u) >> 5;
+    sendSystemIpcMessage(SYSTEM_IPC_CMD_REGISTER_BOTTOM_MENU, offset);
+    while (ipc_isRecvFifoEmpty());
+    ipc_recvWordDirect();
+}

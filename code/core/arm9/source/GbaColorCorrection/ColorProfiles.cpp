@@ -15,7 +15,7 @@
 //};
 
 // libretro GBA AGB-001 color (sRGB).
-static const ColorProfile sAgb001 =
+[[gnu::section(".ewram")]] static const ColorProfile sAgb001 =
 {
     {
         { 0.905f, 0.195f, -0.1f },
@@ -26,7 +26,7 @@ static const ColorProfile sAgb001 =
 };
 
 // libretro GBA SP (AGS-101) color (sRGB).
-static const ColorProfile sAgs101 =
+[[gnu::section(".ewram")]] static const ColorProfile sAgs101 =
 {
     {
         { 0.96f, 0.11f, -0.07f },
@@ -37,7 +37,7 @@ static const ColorProfile sAgs101 =
 };
 
 // libretro GB micro OXY-001 color (sRGB).
-static const ColorProfile sOxy001 =
+[[gnu::section(".ewram")]] static const ColorProfile sOxy001 =
 {
     {
         { 0.8025f, 0.31f, -0.1125f },
@@ -48,7 +48,7 @@ static const ColorProfile sOxy001 =
 };
 
 //// libretro NDS Phat NTR-001 color (sRGB).
-static const ColorProfile sNtr001 =
+[[gnu::section(".ewram")]] static const ColorProfile sNtr001 =
 {
     {
         { 0.835f, 0.27f, -0.105f },
@@ -59,7 +59,7 @@ static const ColorProfile sNtr001 =
 };
 
 // libretro NDS lite USG-001 color (sRGB).
-static const ColorProfile sUsg001 =
+[[gnu::section(".ewram")]] static const ColorProfile sUsg001 =
 {
     {
         { 0.93f, 0.14f, -0.07f },
@@ -70,7 +70,7 @@ static const ColorProfile sUsg001 =
 };
 
 // libretro PSP 1000 color (sRGB).
-static const ColorProfile sPsp01g =
+[[gnu::section(".ewram")]] static const ColorProfile sPsp01g =
 {
     {
         { 0.835f, 0.155f, -0.135f },
@@ -81,7 +81,7 @@ static const ColorProfile sPsp01g =
 };
 
 // libretro Nintendo Switch GBA Classics color (sRGB).
-static const ColorProfile sNswIps =
+[[gnu::section(".ewram")]] static const ColorProfile sNswIps =
 {
     {
         { 0.865f, 0.1225f, 0.0125f },
@@ -92,7 +92,7 @@ static const ColorProfile sNswIps =
 };
 
 // libretro Nintendo Switch GBA Classics Oled color (sRGB).
-static const ColorProfile sNswOle =
+[[gnu::section(".ewram")]] static const ColorProfile sNswOle =
 {
     {
         { 1.54f, -0.48f, -0.06f },
@@ -103,7 +103,7 @@ static const ColorProfile sNswOle =
 };
 
 // libretro Visual Boy Advance color.
-static const ColorProfile sVbaEmu =
+[[gnu::section(".ewram")]] static const ColorProfile sVbaEmu =
 {
     {
         { 0.73f, 0.27f, 0.f },
@@ -114,7 +114,7 @@ static const ColorProfile sVbaEmu =
 };
 
 // libretro No$GBA full color.
-static const ColorProfile sNoCash =
+[[gnu::section(".ewram")]] static const ColorProfile sNoCash =
 {
     {
         { 0.62f, 0.1913f, -0.0917f },
@@ -125,7 +125,7 @@ static const ColorProfile sNoCash =
 };
 
 // libretro mGBA GBA shader color.
-static const ColorProfile sMgba01 =
+[[gnu::section(".ewram")]] static const ColorProfile sMgba01 =
 {
     {
         { 0.84f, 0.18f, 0.f },
@@ -133,6 +133,13 @@ static const ColorProfile sMgba01 =
         { 0.15f, 0.10f, 0.73f }
     },
     0.99f
+};
+
+// Neutral white point, independent chroma boost in output RGB.
+[[gnu::section(".ewram")]] static const ColorProfile sVivid =
+{
+    { {1.f,0.f,0.f}, {0.f,1.f,0.f}, {0.f,0.f,1.f} },
+    1.f, true
 };
 
 // This should exactly match "Application/Settings/Enums/GbaColorCorrection.h" if updated
@@ -149,7 +156,8 @@ static const ColorProfile* const sColorProfileLut[] =
     /* GbaColorCorrection::NswOle   */ &sNswOle,
     /* GbaColorCorrection::VbaEmu   */ &sVbaEmu,
     /* GbaColorCorrection::NoCash   */ &sNoCash,
-    /* GbaColorCorrection::mGba01   */ &sMgba01
+    /* GbaColorCorrection::mGba01   */ &sMgba01,
+    /* GbaColorCorrection::Vivid    */ &sVivid
 };
 
 const ColorProfile* cprof_getColorProfile(GbaColorCorrection colorProfile)

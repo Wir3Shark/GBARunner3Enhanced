@@ -1,0 +1,13 @@
+#pragma once
+// Zero-copy capture state. Both banks use a 256x192 capture at offset 0.
+#define ZERO_COPY_FIT_OFF 0
+#define ZERO_COPY_FIT_INITIAL 1
+#define ZERO_COPY_FIT_CAPTURE_C 2
+#define ZERO_COPY_FIT_CAPTURE_D 3
+#define ZERO_COPY_FIT_BG_MODE 0x00016824
+#define ZERO_COPY_FIT_OBJ_MODE 0x00017024
+#define ZERO_COPY_FIT_LAST_LINE 244
+#define ZERO_COPY_FIT_C_BG_D_LCDC 0x8084
+#define ZERO_COPY_FIT_C_LCDC_D_OBJ 0x8480
+#define ZERO_COPY_FIT_ARM_C 0x8032
+#define ZERO_COPY_FIT_ARM_D 0x8033

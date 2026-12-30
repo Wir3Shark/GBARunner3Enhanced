@@ -11,6 +11,7 @@ MEMORY
 {
 	itcm	: ORIGIN = 0x00000000, LENGTH = 32K
 	ewram   : ORIGIN = 0x02040000, LENGTH = 4M - 2M - 256K
+	dsi_menu : ORIGIN = 0x02600000, LENGTH = 192K
 	dtcm	: ORIGIN = 0xFFFFC000, LENGTH = 16K
 	vrama	: ORIGIN = 0x06800000, LENGTH = 128K
 	vramab	: ORIGIN = 0x06800000, LENGTH = 256K
@@ -64,10 +65,10 @@ SECTIONS
 
 	.rodata :
 	{
-		*(.rodata)
+		*(EXCLUDE_FILE(JsonAppSettingsSerializer.o GbaBottomMenu.o GlobalMenuSettings.o main.o SaveTagScanner.o ColorProfiles.o AppSettingsService.o GbaBorderService.o SplashScreen.o GbaDisplayConfigurationService.o GbaScaledFrame.o) .rodata)
 		*all.rodata*(*)
 		*(.roda)
-		*(.rodata.*)
+		*(EXCLUDE_FILE(JsonAppSettingsSerializer.o GbaBottomMenu.o GlobalMenuSettings.o main.o SaveTagScanner.o ColorProfiles.o AppSettingsService.o GbaBorderService.o SplashScreen.o GbaDisplayConfigurationService.o GbaScaledFrame.o) .rodata.*)
 		*(.gnu.linkonce.r*)
 		SORT(CONSTRUCTORS)
 		. = ALIGN(4);   /* REQUIRED. LD is flaky without it. */
@@ -249,6 +250,18 @@ SECTIONS
 	    __ewram_lma = LOADADDR(.ewram);
 	    __ewram_start = ABSOLUTE(.);
 	    *(.ewram)
+	    *(.ewram.text*)
+	    JsonAppSettingsSerializer.o(.rodata .rodata.*)
+	    GbaBottomMenu.o(.rodata .rodata.*)
+    GlobalMenuSettings.o(.rodata .rodata.*)
+    main.o(.rodata .rodata.*)
+    SaveTagScanner.o(.rodata .rodata.*)
+    ColorProfiles.o(.rodata .rodata.*)
+    AppSettingsService.o(.rodata .rodata.*)
+    GbaBorderService.o(.rodata .rodata.*)
+    SplashScreen.o(.rodata .rodata.*)
+    GbaDisplayConfigurationService.o(.rodata .rodata.*)
+    GbaScaledFrame.o(.rodata .rodata.*)
 	    . = ALIGN(4);    /* REQUIRED. LD is flaky without it. */
 	    __ewram_end = ABSOLUTE(.);
 	} >ewram AT>vramab :ewram
@@ -258,6 +271,7 @@ SECTIONS
 		__ewram_bss_start = ABSOLUTE(.);
 		__ewram_bss_start__ = ABSOLUTE(.);
 		*(.ewram.bss*)
+        GbaBottomMenu.o(.bss .bss.*)
 		. = ALIGN(4);    /* REQUIRED. LD is flaky without it. */
 	} >ewram :NONE
 
@@ -293,6 +307,20 @@ SECTIONS
 	_end = . ;
 	__end__ = . ;
 	PROVIDE (end = _end);
+
+    /* Optional DSi-only menu framebuffer. Never initialized or loaded by
+       the normal startup. Runtime verifies extended RAM mode before use. */
+    .dsi_menu (NOLOAD) :
+    {
+        __dsi_menu_surface = ABSOLUTE(.);
+        . += 0x19000;
+        __dsi_menu_surface_end = ABSOLUTE(.);
+        /* Inactive color table, only used after the same extended-RAM check. */
+        . = ALIGN(0x10000);
+        __dsi_color_lut = ABSOLUTE(.);
+        . += 0x10000;
+        __dsi_color_lut_end = ABSOLUTE(.);
+    } >dsi_menu :NONE
 
 	/* Stabs debugging sections.  */
 	.stab 0 : { *(.stab) }

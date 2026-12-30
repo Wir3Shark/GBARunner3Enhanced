@@ -11,6 +11,14 @@ static gbat_t sTimers[2];
 static gbas_direct_channel7_t sDirectChannels[2];
 static u16 sSoundCntH;
 static bool sPaused;
+// Counts routed PCM timer ticks with no queued sample and a pending
+// DMA request. Observational only: unused routed channels may also count.
+static volatile u32 sPcmGapTicks;
+
+unsigned gbas_getPcmGapTicks(void)
+{
+    return sPcmGapTicks;
+}
 
 static s8 updateDirectChannel(gbas_direct_channel_t* channel, gbas_direct_channel7_t* channel7, u32 timerOverflows)
 {
@@ -41,6 +49,13 @@ static s8 updateDirectChannel(gbas_direct_channel_t* channel, gbas_direct_channe
             channel7->curPlaySampleCount = 3;
             channel->readOffset = (readOffset + 1) & 7;
         }
+        else if (channel->dmaRequest)
+        {
+            const u16 routes = channel7 == &sDirectChannels[0]
+                ? GBA_SOUNDCNT_H_DIRECT_A_ENABLE_LEFT | GBA_SOUNDCNT_H_DIRECT_A_ENABLE_RIGHT
+                : GBA_SOUNDCNT_H_DIRECT_B_ENABLE_LEFT | GBA_SOUNDCNT_H_DIRECT_B_ENABLE_RIGHT;
+            if (sSoundCntH & routes) ++sPcmGapTicks;
+        }
     }
     channel7->curPlaySamples = samples;
 
@@ -62,6 +77,7 @@ void gbas_init(gbas_shared_t* sharedData)
     gbat_initTimer(&sTimers[1]);
     gbs_init();
     sPaused = false; //true;
+    sPcmGapTicks = 0;
     sDirectChannels[0].curPlaySampleCount = 0;
     sDirectChannels[0].curPlaySamples = 0;
     sDirectChannels[1].curPlaySampleCount = 0;

@@ -6,7 +6,7 @@
 #include "../AppSettings.h"
 #include "JsonAppSettingsSerializer.h"
 
-#pragma GCC optimize("Os")
+#pragma GCC optimize("Oz")
 
 #define KEY_DISPLAY_SETTINGS                        "displaySettings"
 #define KEY_DISPLAY_SETTINGS_GBA_SCREEN             "gbaScreen"
@@ -14,6 +14,14 @@
 #define KEY_DISPLAY_SETTINGS_GBA_DISPLAY_GAMMA      "gbaDisplayGamma"
 #define KEY_DISPLAY_SETTINGS_GBA_SCREEN_BRIGHTNESS  "gbaScreenBrightness"
 #define KEY_DISPLAY_SETTINGS_ENABLE_CENTER_AND_MASK "enableCenterAndMask"
+#define KEY_DISPLAY_SETTINGS_SCALING_MODE           "scalingMode"
+#define KEY_DISPLAY_SETTINGS_BOTTOM_MENU            "enableBottomMenu"
+#define KEY_DISPLAY_SETTINGS_BOTTOM_MENU_TOUCH      "enableBottomMenuTouch"
+#define KEY_DISPLAY_SETTINGS_BOTTOM_MENU_WAKE       "enableBottomMenuTouchWake"
+#define KEY_DISPLAY_SETTINGS_BOTTOM_MENU_STATUS     "enableBottomMenuStatusExtras"
+#define KEY_DISPLAY_SETTINGS_CAPTURE_DEADLINE       "captureVBlankDeadline"
+#define KEY_DISPLAY_SETTINGS_PHASE_LOCK             "enablePhaseLock"
+#define KEY_DISPLAY_SETTINGS_PHASE_COMPLETED        "phaseLockSampleCompletedFrame"
 #define KEY_DISPLAY_SETTINGS_CENTER_OFFSET_X        "centerOffsetX"
 #define KEY_DISPLAY_SETTINGS_CENTER_OFFSET_Y        "centerOffsetY"
 #define KEY_DISPLAY_SETTINGS_MASK_WIDTH             "maskWidth"
@@ -101,6 +109,8 @@ static bool tryParseGbaColorCorrection(const char* gbaColorCorrectionString, Gba
         gbaColorCorrection = GbaColorCorrection::NoCash;
     else if (!strcasecmp(gbaColorCorrectionString, ENUM_STRING_GBA_COLOR_CORRECTION_MGBA))
         gbaColorCorrection = GbaColorCorrection::mGba01;
+    else if (!strcasecmp(gbaColorCorrectionString, "vivid"))
+        gbaColorCorrection = GbaColorCorrection::Vivid;
     else
         return false;
 
@@ -144,6 +154,23 @@ static void readBoolSetting(const JsonVariantConst& jsonValue, bool16& setting)
     setting = jsonValue | static_cast<bool>(setting);
 }
 
+static void readScalingMode(const char* value, GbaScalingMode& mode)
+{
+    if (!value)
+        return;
+    if (!strcasecmp(value, "none"))
+        mode = GbaScalingMode::None;
+    else if (!strcasecmp(value, "fit"))
+        mode = GbaScalingMode::Fit;
+    else if (!strcasecmp(value, "stretch"))
+        mode = GbaScalingMode::Stretch;
+    else if (!strcasecmp(value, "native"))
+        mode = GbaScalingMode::Native;
+}
+
+[[gnu::section(".ewram.text"), gnu::noinline]]
+// Keep the growing startup-only parser out of the tight VRAM A text budget.
+[[gnu::section(".ewram.text"), gnu::noinline]]
 static void readDisplaySettings(const JsonObjectConst& json, DisplaySettings& displaySettings)
 {
     if (json.isNull())
@@ -163,6 +190,40 @@ static void readDisplaySettings(const JsonObjectConst& json, DisplaySettings& di
     }
 
     readBoolSetting(json[KEY_DISPLAY_SETTINGS_ENABLE_CENTER_AND_MASK], displaySettings.enableCenterAndMask);
+    readScalingMode(json[KEY_DISPLAY_SETTINGS_SCALING_MODE], displaySettings.scalingMode);
+    readBoolSetting(json[KEY_DISPLAY_SETTINGS_BOTTOM_MENU], displaySettings.enableBottomMenu);
+    readBoolSetting(json[KEY_DISPLAY_SETTINGS_BOTTOM_MENU_TOUCH], displaySettings.enableBottomMenuTouch);
+    readBoolSetting(json["enableBottomMenuButtonNavigation"], displaySettings.enableBottomMenuButtonNavigation);
+    readBoolSetting(json["enableCoherentFit"], displaySettings.enableCoherentFit);
+    if (const char* align = json["gameAlignment"])
+    {
+        if (!strcasecmp(align, "top")) displaySettings.alignGameTop = true;
+        else if (!strcasecmp(align, "center")) displaySettings.alignGameTop = false;
+    }
+    if (const char* frame = json["scaledFrame"])
+    {
+        if (!strcasecmp(frame, "none")) displaySettings.scaledFrame = 0;
+        else if (!strcasecmp(frame, "classic")) displaySettings.scaledFrame = 1;
+        else if (!strcasecmp(frame, "custom")) displaySettings.scaledFrame = 2;
+    }
+    readBoolSetting(json[KEY_DISPLAY_SETTINGS_BOTTOM_MENU_WAKE], displaySettings.enableBottomMenuTouchWake);
+    readBoolSetting(json[KEY_DISPLAY_SETTINGS_BOTTOM_MENU_STATUS], displaySettings.enableBottomMenuStatusExtras);
+    // Keep legacy bool compatible, but don't coerce an inherited 2 to true.
+    if (json[KEY_DISPLAY_SETTINGS_PHASE_LOCK].is<bool>())
+        displaySettings.enablePhaseLock = json[KEY_DISPLAY_SETTINGS_PHASE_LOCK].as<bool>() ? 1 : 0;
+    const char* antiShimmer = json["antiShimmerMode"];
+    if (antiShimmer)
+    {
+        if (!strcasecmp(antiShimmer, "off")) displaySettings.enablePhaseLock = 0;
+        else if (!strcasecmp(antiShimmer, "focus")) displaySettings.enablePhaseLock = 1;
+        else if (!strcasecmp(antiShimmer, "seamless")) displaySettings.enablePhaseLock = 2;
+    }
+    readBoolSetting(json[KEY_DISPLAY_SETTINGS_PHASE_COMPLETED], displaySettings.phaseLockSampleCompletedFrame);
+    displaySettings.captureVBlankDeadline = std::clamp<int>(
+        json[KEY_DISPLAY_SETTINGS_CAPTURE_DEADLINE] | static_cast<int>(displaySettings.captureVBlankDeadline), 192, 220);
+    displaySettings.bitmapCaptureVBlankDeadline = std::clamp<int>(
+        json["bitmapCaptureVBlankDeadline"] | static_cast<int>(displaySettings.bitmapCaptureVBlankDeadline), 192, 220);
+    readBoolSetting(json["enableBitmapMenuArm9Priority"], displaySettings.enableBitmapMenuArm9Priority);
     displaySettings.centerOffsetX
         = json[KEY_DISPLAY_SETTINGS_CENTER_OFFSET_X] | displaySettings.centerOffsetX;
     displaySettings.centerOffsetY

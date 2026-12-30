@@ -1,0 +1,37 @@
+PASS: compact-menu hitboxes/navigation, scaling geometry, phase lock and brightness bounds, clock/exit confirmation, shared cache layout
+PASS: exact 15:16 horizontal, 16:17 Fit, centered Stretch error bound, local FOCUS confinement and full source coverage, both timing modes, diagonal movement, wrap, reverse, missed copies, reset, three-state menu and exhaustive seamless source coverage
+PASS: buttons, staged VRAM B, idle zero DMA, next-launch alignment and frame persistence, renderer untouched, tile-mode mux, bitmap-mode release/fallback, scoped memory priority restoration, cache maintenance, all color profiles/gamma tables, staged LUT publication/cancel, exit confirmation
+PASS: idle dispatch skips C++; X toggle and held-key safety; Y ignored; Advanced/Exit cancellation; calibration fallback; brightness uses one row (16 pairs) without full layout
+PASS: touch, staged VRAM B, idle zero DMA, next-launch alignment and frame persistence, renderer untouched, tile-mode mux, bitmap-mode release/fallback, scoped memory priority restoration, cache maintenance, all color profiles/gamma tables, staged LUT publication/cancel, exit confirmation
+PASS: explicit button debug override with touch enabled
+PASS: touch, staged VRAM B, idle zero DMA, next-launch alignment and frame persistence, renderer untouched, tile-mode mux, bitmap-mode release/fallback, scoped memory priority restoration, cache maintenance, all color profiles/gamma tables, staged LUT publication/cancel, exit confirmation
+PASS: idle dispatch skips C++; X toggle and held-key safety; Y ignored; Advanced/Exit cancellation; calibration fallback; brightness uses one row (16 pairs) without full layout
+PASS: guest-forced close retains blocked settings commit in idle dispatcher; commit completes then C++ sleeps
+PASS: idle dispatch skips C++; X toggle and held-key safety; Y ignored; Advanced/Exit cancellation; calibration fallback; brightness uses one row (16 pairs) without full layout
+PASS: touch, staged VRAM B, idle zero DMA, next-launch alignment and frame persistence, renderer untouched, tile-mode mux, bitmap-mode release/fallback, scoped memory priority restoration, cache maintenance, all color profiles/gamma tables, staged LUT publication/cancel, exit confirmation
+PASS: idle dispatch skips C++; X toggle and held-key safety; Y ignored; Advanced/Exit cancellation; calibration fallback; brightness uses one row (16 pairs) without full layout
+PASS: touch, staged VRAM B, idle zero DMA, next-launch alignment and frame persistence, renderer untouched, tile-mode mux, bitmap-mode release/fallback, scoped memory priority restoration, cache maintenance, all color profiles/gamma tables, staged LUT publication/cancel, exit confirmation
+PASS: buttons, staged VRAM B, idle zero DMA, next-launch alignment and frame persistence, renderer untouched, tile-mode mux, bitmap-mode release/fallback, scoped memory priority restoration, cache maintenance, all color profiles/gamma tables, staged LUT publication/cancel, exit confirmation
+PASS: buttons, staged VRAM B, idle zero DMA, next-launch alignment and frame persistence, renderer untouched, tile-mode mux, bitmap-mode release/fallback, scoped memory priority restoration, cache maintenance, all color profiles/gamma tables, staged LUT publication/cancel, exit confirmation
+PASS: idle dispatch skips C++; X toggle and held-key safety; Y ignored; Advanced/Exit cancellation; calibration fallback; brightness uses one row (16 pairs) without full layout
+PASS: confirmed FIFO Exit restores original EXMEMCNT priority before reset request
+PASS: idle dispatch skips C++; X toggle and held-key safety; Y ignored; Advanced/Exit cancellation; calibration fallback; brightness uses one row (16 pairs) without full layout
+PASS: Advanced touch, experimental scaling, user preferences, core flags, no diagnostic requests, queued overrides/reset, FIFO and VRAM paths
+PASS: Advanced buttons, experimental scaling, user preferences, core flags, no diagnostic requests, queued overrides/reset, FIFO and VRAM paths
+PASS: global defaults, two-slot persistence, reload, unchanged settings, nested IRQ/FS/game save guards, corrupt record and failed write recovery, bounded wait
+PASS: zero-copy OAM 30 sprites; 254x170 viewport; all 38400 source pixels represented; BG/OBJ max deviation 1/1 pixels; 2260 output samples differ; modeled max scanline cost 2040
+PASS: motion Fit all 16 phases, exact world-locked BG repeats, full pixel coverage, OAM attribute/matrix checks, idle/large-jump/invalid-anchor/wrap; stationary 2595/43350, worst 9690/43350 differing samples; no modeled scanline overhead
+PASS: vertical world phases, reverse/wrap, dominant axis, restoration of original OAM matrices, all source pixels, <=1 pixel deviation, modeled cost <=2080; worst 10993/43350 differing samples
+PASS: menu-enabled Fit Off/Focus have identical startup capture, OAM, MMIO and phase mode to the menu-disabled renderer
+PASS: zero-copy OAM 30 sprites; 254x170 viewport; all 38400 source pixels represented; BG/OBJ max deviation 1/1 pixels; 2260 output samples differ; modeled max scanline cost 2040
+PASS: opt-in Coherent Fit: 42588/42588 identical BG/OBJ samples; all 38400 source pixels, 48 normal-affine sprites, 16 max per scanline, modeled cost 1568; no phase callback, menu off/on, fallback preserved
+PASS: FOCUS startup, OFF/FOCUS/SEAMLESS live switching, exact same local windows and affine references, Fit/Stretch phase retention, Native bypass, padding guard, wrap, missed copy and both timing modes
+PASS: top alignment Native/Fit Off/Focus/Coherent, identical coherent pixel coverage, two static bezel banks, BMP row orientation/palette/fallback, disabled frame restores original IRQ route
+PASS: DSi menu surface is uncached/unbuffered under actual MPU configuration
+PASS: privileged menu execution enabled; guest permissions, MPU region boundaries and cache settings preserved
+PASS: opt-in touch wake, 8-frame codec pen throttle, no hidden XY, held wake and Resume release, disabled/exit no polling, NTR direct pen state
+PASS: one ARM7 audio snapshot per Debug visit
+PASS: actual ARM7 status service integration, midnight rollover, no hidden/FIFO/pen battery reads, one-minute throttle, disabled extras, valid RTC/battery codes
+PASS: capture burst coverage, DMA control, valid RAM/FIFO gating, inactive and repeated requests, ROM/MMIO deferral (mock service)
+PASS: actual ARM7 mixer PCM gap count, routed/unrouted channels, queued samples, master-off, reset
+PASS: 6048 preprocessed zero-copy IRQ route cases; bank swaps, busy/late skips, motion deadline, FIFO rearm, idle/input/status/work gates and guest continuation (instruction model, not target assembly)

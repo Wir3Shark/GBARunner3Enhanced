@@ -13,7 +13,7 @@
 #define TAG_START_SRAM  0x4D415253
 #define TAG_START_EEPR  0x52504545
 
-static constexpr auto sSaveTypeInfos = std::to_array<const SaveTypeInfo>
+[[gnu::section(".ewram")]] static constexpr auto sSaveTypeInfos = std::to_array<const SaveTypeInfo>
 ({
     {"EEPROM_V111", 12, SAVE_TYPE_EEPROM_V111, 512, eeprom_patchV111},
     {"EEPROM_V120", 12, SAVE_TYPE_EEPROM_V120, 8 * 1024, eeprom_patchV120},

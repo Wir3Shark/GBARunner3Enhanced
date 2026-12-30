@@ -37,8 +37,10 @@
 #include "MemoryProtectionUnit.h"
 #include "MemoryEmulator/RomDefs.h"
 #include "Application/GbaDisplayConfigurationService.h"
+#include "Application/GbaBottomMenu.h"
+#include "Application/GlobalMenuSettings.h"
+#include "Application/AdvancedSettings.h"
 #include "Application/GbaBorderService.h"
-#include "Application/SplashScreen.h"
 #include "Patches/PatchSwi.h"
 #include "Patches/SelfModifyingPatches.h"
 #include "Emulator/BootAnimationSkip.h"
@@ -75,7 +77,6 @@ static NitroEmulatorOutputStream sIsNitroOutput;
 static PlainLogger sPlainLogger { LogLevel::All, &sIsNitroOutput };
 static NullLogger sNullLogger;
 ILogger* gLogger;
-static SplashScreen* sSplashScreen;
 
 static void setupLogger()
 {
@@ -369,6 +370,7 @@ static void setupArm9Clock()
     }
 }
 
+[[gnu::section(".ewram.text"), gnu::noinline]]
 static void loadGameSpecificSettings()
 {
     auto path = std::make_unique<char[]>(128);
@@ -383,24 +385,59 @@ static void loadGameSpecificSettings()
     }
 }
 
-[[gnu::interrupt("IRQ")]]
-static void splashScreenIrqHandler()
+[[gnu::section(".ewram.text"), gnu::noinline]]
+static MenuPreferences getGlobalMenuDefaults()
 {
-    rtos_ackIrqMask(RTOS_IRQ_VBLANK);
-    if (sSplashScreen)
+    const auto& base = gAppSettingsService.GetAppSettings();
+    return {
+        static_cast<u32>(base.displaySettings.scalingMode), static_cast<u32>(base.displaySettings.enablePhaseLock),
+        base.displaySettings.gbaScreenBrightness, static_cast<u32>(base.displaySettings.gbaColorCorrection),
+        static_cast<u32>(!!base.runSettings.forceDSModeArm9ClockSpeed)};
+}
+
+[[gnu::section(".ewram.text"), gnu::noinline]]
+static void applyGlobalMenuSettings(const MenuPreferences& baseMenuPreferences)
+{
+    // Overlay the quick-menu preferences and explicitly selected advanced
+    // flags; retain unselected values and all per-game patch lists.
+    // Never initialize persistence on an unsupported
+    // display path (including 4 MiB memory mapping).
+    auto& appSettings = gAppSettingsService.GetAppSettings();
+    auto& menuDisplay = appSettings.displaySettings;
+    if (menuDisplay.enableBottomMenu && menuDisplay.gbaScreen == GbaScreen::Top &&
+        menuDisplay.UsesScaling() && Environment::IsDsiMode() &&
+        (*reinterpret_cast<vu32*>(0x04004008) & 0xC000u) >= 0x8000u)
     {
-        sSplashScreen->VBlank();
+        const auto prefs = globalMenuLoad(baseMenuPreferences.IsValid() ? baseMenuPreferences : getGlobalMenuDefaults());
+        menuDisplay.scalingMode = static_cast<GbaScalingMode>(prefs.scaling);
+        menuDisplay.enablePhaseLock = prefs.phaseLock;
+        menuDisplay.gbaScreenBrightness = prefs.brightness;
+        menuDisplay.gbaColorCorrection = static_cast<GbaColorCorrection>(prefs.color);
+        appSettings.runSettings.forceDSModeArm9ClockSpeed = prefs.forceDSClock != 0;
+        applyAdvancedFlags(appSettings, globalMenuGetAdvanced());
+        const auto layout=globalMenuGetLayout();
+        if(layout.mask&LayoutAlign) menuDisplay.alignGameTop=layout.align;
+        if(layout.mask&LayoutFrame) menuDisplay.scaledFrame=layout.frame;
+        if(layout.mask&LayoutCoherent) menuDisplay.enableCoherentFit=layout.coherent;
     }
 }
 
-static void startSplashScreenAnimation()
+// Keep the temporary startup VBlank IRQ lifecycle, which is independent
+// of the splash. Filesystem/ROM loading can continue as before.
+[[gnu::interrupt("IRQ")]]
+static void startupIrqHandler()
+{
+    rtos_ackIrqMask(RTOS_IRQ_VBLANK);
+}
+
+static void startStartupIrqs()
 {
     REG_IME = 0;
     rtos_setIrqMask(0);
 
     // Set the irq vector (at a mirror address to keep GCC happy)
-    *(vu32*)0x01000018 = 0xE51FF004; // ldr pc,= splashScreenIrqHandler
-    *(vu32*)0x0100001C = (u32)splashScreenIrqHandler;
+    *(vu32*)0x01000018 = 0xE51FF004;
+    *(vu32*)0x0100001C = (u32)startupIrqHandler;
 
     rtos_setIrqMask(RTOS_IRQ_VBLANK);
     rtos_ackIrqMask(~0u);
@@ -409,15 +446,7 @@ static void startSplashScreenAnimation()
     arm_enableIrqs();
 }
 
-static void waitSplashScreenAnimation()
-{
-    while (!sSplashScreen->IsFinished())
-    {
-        arm_waitForInterrupt();
-    }
-}
-
-static void stopSplashScreenAnimation()
+static void stopStartupIrqs()
 {
     arm_disableIrqs();
     REG_IME = 0;
@@ -433,12 +462,24 @@ extern "C" void gbaRunnerMain(int argc, char* argv[])
 {
     heap_init();
 
+    // Both engines show a black backdrop with every layer disabled.
+    // Clear inherited brightness/blending so the legacy failure color
+    // remains visible if mounting fails. Game setup restores its own
+    // display, brightness and screen routing normally.
     REG_DISPCNT = 0x10000;
     REG_DISPCNT_SUB = 0x10000;
+    GFX_PLTT_BG_MAIN[0] = 0;
     GFX_PLTT_BG_SUB[0] = 0;
+    REG_BLDCNT = 0;
+    REG_BLDCNT_SUB = 0;
+    REG_MASTER_BRIGHT = 0;
+    REG_MASTER_BRIGHT_SUB = 0;
+    sys_setMainEngineToTopScreen();
 
-    sSplashScreen = new SplashScreen();
-    sSplashScreen->Initialize();
+    // The old animation initialized OAM with 0x0202 halfwords.
+    // Preserve that disabled-sprite state without allocating an animator.
+    for (unsigned i = 0; i < 512; ++i)
+        GFX_OAM_MAIN[i] = 0x0202;
 
     mem_setVramBMapping(MEM_VRAM_AB_MAIN_BG_40000);
     mem_setVramCMapping(MEM_VRAM_C_LCDC);
@@ -458,7 +499,7 @@ extern "C" void gbaRunnerMain(int argc, char* argv[])
 
     mem_setMainMemoryPriority(EXMEMCNT_MAIN_MEM_PRIO_ARM7);
 
-    startSplashScreenAnimation();
+    startStartupIrqs();
 
     bool mountResult;
     if (shouldMountDsiSd(argc, argv))
@@ -491,18 +532,21 @@ extern "C" void gbaRunnerMain(int argc, char* argv[])
         romExtension[3] = 'v';
         romExtension[4] = '\0';
     }
+    const MenuPreferences baseMenuPreferences = getGlobalMenuDefaults();
     loadGameSpecificSettings();
+    const uint32_t advancedBase = advancedFlags(gAppSettingsService.GetAppSettings());
+    applyGlobalMenuSettings(baseMenuPreferences);
     handleSave(romPath);
     SelfModifyingPatches().ApplyPatches(gAppSettingsService.GetAppSettings().runSettings);
 
-    waitSplashScreenAnimation();
-    stopSplashScreenAnimation();
-    delete sSplashScreen;
-    sSplashScreen = nullptr;
+    // No minimum animation duration: hand off when initialization is done.
+    stopStartupIrqs();
 
     const auto& displaySettings = gAppSettingsService.GetAppSettings().displaySettings;
     gGbaDisplayConfigurationService.ApplyDisplaySettings(displaySettings);
-    if (displaySettings.enableCenterAndMask)
+    gba_initializeBottomMenu(displaySettings, Environment::IsDsiMode(),
+        gAppSettingsService.GetAppSettings().runSettings.forceDSModeArm9ClockSpeed, advancedBase);
+    if (displaySettings.enableCenterAndMask && !displaySettings.UsesScaling())
     {
         gGbaBorderService.SetupBorder(displaySettings.borderImage, gRomHeader.gameCode);
     }

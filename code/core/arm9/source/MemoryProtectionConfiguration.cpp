@@ -10,9 +10,11 @@ extern "C" void setupMemoryProtection()
         .WithInstructionAccessPermission(MPU_ACCESS_PERMISSION_PRIV_READ_WRITE)
         .ApplyToRegion(MPU_REGION_0);
 
-    // mpu region 1: Cached Main Memory
+    // mpu region 1: Cached Main Memory. The cold bottom-menu routines
+    // reside here; privileged emulator code may execute, GBA user code may not.
     MemoryProtectionRegionBuilder(0x02000000, MPU_REGION_SIZE_4MB)
         .WithDataAccessPermission(MPU_ACCESS_PERMISSION_PRIV_READ_WRITE)
+        .WithInstructionAccessPermission(MPU_ACCESS_PERMISSION_PRIV_READ_WRITE)
         .WithDataCache()
         .ApplyToRegion(MPU_REGION_1);
 

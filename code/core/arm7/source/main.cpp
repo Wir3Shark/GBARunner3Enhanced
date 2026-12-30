@@ -32,6 +32,7 @@ static ExitMode sExitMode;
 
 static void vblankIrq(u32 irqMask)
 {
+    SystemIpcService::TickMenuStatus();
     rtos_signalEvent(&sVBlankEvent);
 }
 
@@ -136,6 +137,12 @@ static void updateArm7IdleState()
 {
     checkMcuIrq();
     sGbaSaveIpcService.Update();
+    if (sSystemIpcService.UpdateBottomMenu() && isDSiMode())
+    {
+        // Same controlled reset / save flush path as the DSi power button.
+        sExitMode = ExitMode::Reset;
+        sState = Arm7State::ExitRequested;
+    }
 
     if (sState == Arm7State::ExitRequested)
     {

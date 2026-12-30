@@ -20,9 +20,19 @@ static void setVramLoad345(void)
     memu_setLoad32Handler(6, memu_load32Vram345);
 }
 
+#ifndef GBAR3_TEST
+extern void gba_bottomMenuBeforeBitmapMode(void);
+#endif
+
 [[gnu::noinline]]
 static void displayModeChange(u32 oldMode, u32 newMode)
 {
+    // Before any bitmap conversion writes bank B, relinquish the static
+    // menu framebuffer and invalidate any prepared menu image.
+#ifndef GBAR3_TEST
+    if (newMode >= 3)
+        gba_bottomMenuBeforeBitmapMode();
+#endif
     switch (newMode)
     {
         case 0:
@@ -86,7 +96,9 @@ void emu_regDispCntStore(u16 newValue)
 {
     u32 oldValue = *(u16*)&emu_ioRegisters[GBA_REG_OFFS_DISPCNT];
     *(u16*)&emu_ioRegisters[GBA_REG_OFFS_DISPCNT] = newValue;
-    u32 dsDispCnt = 0x10000 | (newValue & ~0x7F);
+    // Preserve the physical output selector at the final store below:
+    // displayModeChange may have closed the menu to release bank B.
+    u32 dsDispCnt = newValue & ~0x7F;
     if (newValue & 0x40)
         dsDispCnt |= 0x10;
     if (newValue & 0x20)
@@ -140,5 +152,5 @@ void emu_regDispCntStore(u16 newValue)
         displayModeChange(oldMode, newMode);
     }
 
-    REG_DISPCNT = dsDispCnt;
+    REG_DISPCNT = (REG_DISPCNT & 0xF0000u) | dsDispCnt;
 }

@@ -8,6 +8,7 @@ struct ColorProfile
 {
     fix32<12> matrix[3][3]; // 3x3 correction matrix
     fix32<12> luminance;    // Luminance factor
+    bool vivid = false; // opt-in luma-preserving saturation path
 };
 
 const ColorProfile* cprof_getColorProfile(GbaColorCorrection colorProfile);

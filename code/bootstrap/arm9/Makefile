@@ -18,7 +18,7 @@ BUILD		:=	build
 SOURCES		:=	source
 INCLUDES	:=	include source
 DATA		:=  data
-GRAPHICS    :=  gfx
+GRAPHICS    :=  # No splash assets in the bootstrap build.
 
 #---------------------------------------------------------------------------------
 # options for code generation

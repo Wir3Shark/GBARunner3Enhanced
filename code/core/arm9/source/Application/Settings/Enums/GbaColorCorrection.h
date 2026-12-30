@@ -37,5 +37,8 @@ enum class GbaColorCorrection
     NoCash,
 
     /// @brief Color correction is applied that resembles the mGBA default shader.
-    mGba01
+    mGba01,
+
+    // Contrast-preserving, white-point-neutral saturation boost.
+    Vivid
 };

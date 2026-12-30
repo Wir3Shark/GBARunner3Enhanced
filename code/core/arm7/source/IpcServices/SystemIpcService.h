@@ -12,4 +12,6 @@ public:
         : ThreadIpcService(IPC_CHANNEL_SYSTEM, 4, _threadStack, sizeof(_threadStack)) { }
 
     void HandleMessage(u32 data) override;
+    bool UpdateBottomMenu();
+    static void TickMenuStatus();
 };

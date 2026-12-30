@@ -41,7 +41,7 @@ arm_func memu_store16Io
     bx lr
 
 arm_func memu_store16Pltt
-    ldr r11,= gColorLut
+    ldr r11, .LpaletteLut16
     bic r12, r9, #0x8000
     add r11, r11, r12, lsl #1
     ldrh r11, [r11]
@@ -51,6 +51,14 @@ arm_func memu_store16Pltt
     strh r11, [r10]
     strh r9, [r12, r10]
     bx lr
+
+// Mutable ITCM literal; no additional load in the palette-store fast path.
+// The menu changes this only after a complete new lookup table is ready.
+.align 2
+.global memu_paletteLut16
+memu_paletteLut16:
+.LpaletteLut16:
+    .word gColorLut
 
 arm_func memu_store16Vram012
     bic r11, r8, #0xFE0000

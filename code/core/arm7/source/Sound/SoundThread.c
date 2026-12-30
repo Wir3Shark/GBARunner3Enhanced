@@ -28,6 +28,15 @@ static s16 sSoundBufferRight[SOUND_BUFFER_SIZE];
 
 static int sSoundBufferWritePtr;
 static u32 sSamplePosition;
+// ARM7-local, aligned words. No shared RAM or IPC on the mixer hot path.
+static volatile unsigned sPeakSamplesDue;
+static volatile unsigned sLateWakes;
+
+void sndt_getTimingStats(unsigned* peak, unsigned* late)
+{
+    *peak = sPeakSamplesDue;
+    *late = sLateWakes;
+}
 
 static void soundTimerIrq(u32 irqMask)
 {
@@ -41,6 +50,11 @@ static void soundThreadMain(void* arg)
         u16 playbackSampleCount = tmr_getCounter(SOUND_TIMER_SAMPLE_COUNTER);
         int difference = (u16)(playbackSampleCount - (u16)(sSamplePosition / 4));
         difference *= 4;
+        // Measure at the existing wake boundary, never per sample.
+        if ((unsigned)difference > sPeakSamplesDue)
+            sPeakSamplesDue = (unsigned)difference;
+        if (difference >= SOUND_BUFFER_SIZE / 2)
+            sLateWakes++;
         while (difference-- > 0)
         {
             gbas_updateMixer(&sSoundBufferLeft[sSoundBufferWritePtr], &sSoundBufferRight[sSoundBufferWritePtr]);
@@ -57,6 +71,8 @@ static void clearSoundBuffers(void)
     memset(sSoundBufferLeft, 0, sizeof(sSoundBufferLeft));
     memset(sSoundBufferRight, 0, sizeof(sSoundBufferRight));
     sSamplePosition = 0;
+    sPeakSamplesDue = 0;
+    sLateWakes = 0;
     sSoundBufferWritePtr = SOUND_BUFFER_SIZE / 2;
 }
 
