@@ -220,7 +220,9 @@ void jit_processArmBlock(u32* ptr)
     } while ((u32)++ptr < (u32)blockEnd);
 }
 
-[[gnu::section(".itcm")]]
+// Keep the assembly exception fast paths in ITCM. The generic C fallback
+// is called only for instructions without an assembly handler.
+[[gnu::section(".ewram.text")]]
 u32* jit_handleArmUndefined(u32 instruction, u32* instructionPtr, u32* registers, u32 cpsr)
 {
     // if ((instruction & 0x0F000000) == 0x0C000000)

@@ -7,6 +7,7 @@ The upstream save-patching fix for Emerald is [e920bb8b](https://github.com/Geri
 
 - Upstream high-ROM instruction cache mapping, prefetch/undefined exceptions, JIT, save patching, nested-IRQ initialization, and MPU/linker layout.
 - Preserve the v0.16.4 scaler, capture paths, menu behavior, settings persistence and color profiles. As in upstream, region 1 privileged instruction caching is enabled and region 4 data reads are restricted to privileged access in HiCode builds.
+- Initial target link exceeded ITCM by 544 bytes. Relocate only the generic ARM undefined-instruction C fallback to privileged cached EWRAM; keep exception dispatch, fast handlers, HiCode cache maintenance, and display/audio paths in ITCM as before. This is a placement change, not a JIT algorithm change. Its timing must still be checked on DSi.
 - Bring over upstream `ANUE00.json`, `BBKE00.json`, and `BPEE00.json`. There is no new Fire Emblem-specific patch.
 - Host tests exercise both MPU permission variants, actual save patch routing with mocked search/SD access, and the revision-specific Emerald patch list. All existing host tests passed. Actual target timing, cache lockdown, booting and save/reload remain unverified.
 - Upstream high-ROM signature search does not search across 4 KiB cache block boundaries. No new cross-boundary fix is included.
