@@ -11,7 +11,7 @@ g++ -std=c++17 -Wall -Wextra -Werror \
 g++ -std=c++17 -O2 -Wall -Wextra -Werror \
     -I"$work/code/core/arm9/source" "$root/phase-test.cpp" -o "$temp/phase-test"
 "$temp/phase-test"
-for suite in run run-scaler run-mpu run-status run-audio; do
+for suite in run run-scaler run-mpu run-status run-audio run-hicode; do
     bash "$root/mock-tests/$suite.sh" "$work"
 done
 if command -v python3 >/dev/null 2>&1; then

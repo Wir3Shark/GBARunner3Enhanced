@@ -2,7 +2,7 @@
 
 An experimental fork of [GBARunner3](https://github.com/Gericom/GBARunner3), maintained by **Wir3Shark**. GBARunner3 is a GBA hypervisor for Nintendo DS-family hardware. This fork focuses on improving the presentation and everyday experience on DSi, while retaining the original core and avoiding game-specific timing hacks.
 
-**Current development version: v0.16.4 (preview).** The source has passed host regression tests. A devkitARM build and physical DSi confirmation of this exact version are still required before calling it a stable release.
+**Experimental branch: v0.17.0-hicode-qa1.** Based on the v0.16.4 preview, this is a compatibility experiment using upstream HiCode execution and save patching. Host regression tests passed; target compilation and physical DSi testing are required before considering it a fix or a release. Keep v0.16.4 available for rollback. See the [hardware QA guide](docs/V017-HICODE-QA.md).
 
 ## What's included
 
@@ -21,8 +21,9 @@ Hardware testing so far has primarily been on DSi. These are observations from t
 | --- | --- |
 | Native display, core gameplay, touch controls, settings persistence and exit/recovery | Working in the tested scenarios on earlier builds; retest v0.16.4 |
 | Castlevania | Previous HUD wobble, shimmer and black-background regression no longer observed in user testing |
-| Pokémon | Playable; slight unevenness of scrolling backgrounds during movement remains |
-| Harry Potter | Playable; occasional visible shimmer and minor audio crackles remain, including in Native mode when the menu is enabled |
+| Pokémon | FireRed: playable, with slight scrolling jitter. Emerald: startup failure reported; upstream HiCode compatibility experiment pending hardware validation. |
+| Harry Potter | Playable; occasional motion jitter and minor audio crackles remain, including in Native mode when the menu is enabled |
+| Fire Emblem 6 | Black screen after BIOS reported; cause unconfirmed. |
 | Menu performance | Improved idle path and touch rendering; capture/audio contention still needs hardware investigation |
 | X/Y navigation | X toggles the menu. Y is disabled in the normal touch-first path. Button fallback and explicit debug navigation remain available; prior button navigation caused visible lines and audio drops |
 | Scaling and bezels | Experimental; compatibility across tile/VRAM and bitmap/FIFO rendering needs broader testing |
@@ -87,7 +88,7 @@ bash test-host.sh
 bash build.sh
 ```
 
-The host tests use GCC/G++ and Python 3. The build helper uses Docker with `devkitpro/devkitarm:20241104` (or set `CONTAINER_ENGINE=podman`). Successful target compilation produces `out/GBARunner3-v0.16.4.nds` and an ARM9 memory layout report. Alternatively, use a compatible devkitARM installation and `make -C code -j1`; the result is `code/bootstrap/GBARunner3.nds`.
+The host tests use GCC/G++ and Python 3. The build helper uses Docker with `devkitpro/devkitarm:20241104` (or set `CONTAINER_ENGINE=podman`). Successful target compilation produces `out/GBARunner3-v0.17.0-hicode-qa1.nds` and an ARM9 memory layout report. Alternatively, use a compatible devkitARM installation and `make -C code -j1`; the result is `code/bootstrap/GBARunner3.nds`.
 
 See [changelog](CHANGELOG.md) for this preview's changes and [release packaging](docs/RELEASING.md) for distribution instructions. Host tests model geometry, input, settings and timing paths but do not replace physical hardware testing.
 
@@ -102,3 +103,5 @@ Open an [issue](https://github.com/Wir3Shark/GBARunner3Enhanced/issues) with you
 - hunterk and Pokefan531 — original color profile values, credited in the inherited color-correction source.
 
 The upstream Git history and libtwl submodule are preserved. Existing copyright and license notices remain with their respective code. This is an independent experimental fork, not an official upstream release.
+
+Holographic Game Boy Advance frame logo artwork by [u/lukewarmpork](https://www.reddit.com/r/SBCGaming/comments/1oci7c0/made_a_holographic_game_boy_advanced_logo_good/).

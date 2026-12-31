@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.17.0-hicode-qa1 — Experimental compatibility branch
+
+- Port upstream HiCode ROM execution and save-patching changes at commit ef80000, based on v0.16.4.
+- Incorporate upstream game configs for BPEE00, ANUE00 and BBKE00.
+- Preserve the existing menu, capture, scaling and color algorithms.
+- Host MPU, save patch routing and existing regression tests passed. Hardware compatibility remains unverified.
+- Do not publish as a stable release. See [QA guide](docs/V017-HICODE-QA.md).
+
 ## v0.16.4 — Development preview
 
 - The main menu now focuses on live changes: brightness, compatible color profile and CPU clock, with credits at the bottom.

@@ -28,10 +28,14 @@ PASS: opt-in Coherent Fit: 42588/42588 identical BG/OBJ samples; all 38400 sourc
 PASS: FOCUS startup, OFF/FOCUS/SEAMLESS live switching, exact same local windows and affine references, Fit/Stretch phase retention, Native bypass, padding guard, wrap, missed copy and both timing modes
 PASS: top alignment Native/Fit Off/Focus/Coherent, identical coherent pixel coverage, two static bezel banks, BMP row orientation/palette/fallback, disabled frame restores original IRQ route
 PASS: DSi menu surface is uncached/unbuffered under actual MPU configuration
-PASS: privileged menu execution enabled; guest permissions, MPU region boundaries and cache settings preserved
+PASS: legacy region-4 data permission and privileged EWRAM instruction cache
+PASS: DSi menu surface is uncached/unbuffered under actual MPU configuration
+PASS: HiCode region-4 data restriction and privileged EWRAM instruction cache; other guest permissions preserved
 PASS: opt-in touch wake, 8-frame codec pen throttle, no hidden XY, held wake and Resume release, disabled/exit no polling, NTR direct pen state
 PASS: one ARM7 audio snapshot per Debug visit
 PASS: actual ARM7 status service integration, midnight rollover, no hidden/FIFO/pen battery reads, one-minute throttle, disabled extras, valid RTC/battery codes
 PASS: capture burst coverage, DMA control, valid RAM/FIFO gating, inactive and repeated requests, ROM/MMIO deferral (mock service)
 PASS: actual ARM7 mixer PCM gap count, routed/unrouted channels, queued samples, master-off, reset
+PASS: upstream BPEE00 revision-specific JIT patch list
+PASS: actual HiCode save patch routing: linear priority, high block pinning, missing signature, and ROM bounds (mock search/SD)
 PASS: 6048 preprocessed zero-copy IRQ route cases; bank swaps, busy/late skips, motion deadline, FIFO rearm, idle/input/status/work gates and guest continuation (instruction model, not target assembly)
