@@ -26,7 +26,12 @@ int main(){
     const MpuAccessPermission expectedData[]={
         MPU_ACCESS_PERMISSION_PRIV_READ_WRITE,MPU_ACCESS_PERMISSION_PRIV_READ_WRITE,
         MPU_ACCESS_PERMISSION_PRIV_READ_WRITE,MPU_ACCESS_PERMISSION_USER_READ_PRIV_WRITE,
-        MPU_ACCESS_PERMISSION_USER_READ_PRIV_WRITE,MPU_ACCESS_PERMISSION_USER_READ_PRIV_WRITE,
+        #ifdef GBAR3_HICODE_CACHE_MAPPING
+        MPU_ACCESS_PERMISSION_PRIV_READ_WRITE,
+#else
+        MPU_ACCESS_PERMISSION_USER_READ_PRIV_WRITE,
+#endif
+        MPU_ACCESS_PERMISSION_USER_READ_PRIV_WRITE,
         MPU_ACCESS_PERMISSION_READ_WRITE,MPU_ACCESS_PERMISSION_READ_WRITE};
     const MpuAccessPermission expectedCode[]={
         MPU_ACCESS_PERMISSION_PRIV_READ_WRITE,MPU_ACCESS_PERMISSION_PRIV_READ_WRITE,
@@ -38,7 +43,7 @@ int main(){
         assert(regions[i].data==expectedData[i]);
         assert(regions[i].code==expectedCode[i]);
         assert(regions[i].dc==(i==1||i==3||i==5));
-        assert(regions[i].ic==(i>=3));
+        assert(regions[i].ic==(i==1||i>=3));
         assert(regions[i].buf==(i==2||i==4||i==5));
     }
     // The menu's linker-reserved surface is outside every cached region.
@@ -54,5 +59,9 @@ int main(){
         assert(region==0 && !regions[region].dc && !regions[region].buf);
     }
     std::cout<<"PASS: DSi menu surface is uncached/unbuffered under actual MPU configuration\n";
-    std::cout<<"PASS: privileged menu execution enabled; guest permissions, MPU region boundaries and cache settings preserved\n";
+    #ifdef GBAR3_HICODE_CACHE_MAPPING
+    std::cout<<"PASS: HiCode region-4 data restriction and privileged EWRAM instruction cache; other guest permissions preserved\n";
+#else
+    std::cout<<"PASS: legacy region-4 data permission and privileged EWRAM instruction cache\n";
+#endif
 }

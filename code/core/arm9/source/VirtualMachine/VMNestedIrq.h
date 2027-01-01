@@ -4,6 +4,7 @@
 extern "C" {
 #endif
 
+extern volatile u32 vm_nestedIrqLevel;
 extern u32 gIrqYieldingEnabled;
 
 extern void vm_enableNestedIrqs(void);

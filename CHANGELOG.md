@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.17.0-hicode-qa1 — Development compatibility checkpoint
+
+- Port upstream HiCode ROM execution and save-patching changes at commit ef80000, based on v0.16.4.
+- Incorporate upstream game configs for BPEE00, ANUE00 and BBKE00.
+- Preserve the existing menu, capture, scaling and color algorithms.
+- All 41 host-test checks passed; devkitARM target compilation succeeded after relocating only the generic ARM undefined-instruction C fallback to cached EWRAM (initial ITCM overflow was 544 bytes).
+- DSi QA, 2027-01-01: Emerald reached the title screen; FireRed progressed through the previously freezing Marowak reveal; Harry Potter menu-open sound drops were no longer observed. Menu and bezel functionality worked in tested scenarios.
+- Fit motion jitter remains. Broader compatibility, save/reload and individual Fire Emblem 6 results still require documented testing.
+- Preserve the exact tested source and QA binary at commit `c160e40` ([build](https://github.com/Wir3Shark/GBARunner3Enhanced/actions/runs/52975769735)); use this checkpoint as the base for future isolated experiments.
+- Do not publish as a stable release. See [QA guide](docs/V017-HICODE-QA.md).
+
 ## v0.16.4 — Development preview
 
 - The main menu now focuses on live changes: brightness, compatible color profile and CPU clock, with credits at the bottom.

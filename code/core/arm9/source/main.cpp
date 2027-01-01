@@ -46,6 +46,8 @@
 #include "Emulator/BootAnimationSkip.h"
 #include "MemoryEmulator/Arm/ArmDispatchTable.h"
 #include "VirtualMachine/VMUndefinedArmTable.h"
+#include "MemoryEmulator/HiCodeCacheMapping.h"
+#include "VirtualMachine/VMNestedIrq.h"
 #include "arm9Clock.h"
 
 #define DEFAULT_ROM_FILE_PATH           "/rom.gba"
@@ -476,6 +478,8 @@ extern "C" void gbaRunnerMain(int argc, char* argv[])
     REG_MASTER_BRIGHT_SUB = 0;
     sys_setMainEngineToTopScreen();
 
+    vm_nestedIrqLevel = 1; // prevent enabling nested irqs during initialization
+
     // The old animation initialized OAM with 0x0202 halfwords.
     // Preserve that disabled-sprite state without allocating an animator.
     for (unsigned i = 0; i < 512; ++i)
@@ -572,6 +576,8 @@ extern "C" void gbaRunnerMain(int argc, char* argv[])
     setupEWramDataCache();
     setupArm9Clock();
 
+    hic_initialize();
+    vm_nestedIrqLevel = 0;  // restore nested irq level
     rtos_setIrqMask(RTOS_IRQ_VBLANK);
     rtos_ackIrqMask(~0u);
     REG_IME = 1;

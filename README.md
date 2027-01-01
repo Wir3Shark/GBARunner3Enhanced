@@ -2,7 +2,7 @@
 
 An experimental fork of [GBARunner3](https://github.com/Gericom/GBARunner3), maintained by **Wir3Shark**. GBARunner3 is a GBA hypervisor for Nintendo DS-family hardware. This fork focuses on improving the presentation and everyday experience on DSi, while retaining the original core and avoiding game-specific timing hacks.
 
-**Current development version: v0.16.4 (preview).** The source has passed host regression tests. A devkitARM build and physical DSi confirmation of this exact version are still required before calling it a stable release.
+**Current development baseline: v0.17.0-hicode-qa1 (experimental preview).** Upstream HiCode execution and save patching have been integrated. Host regression tests and the devkitARM build passed, and initial physical DSi testing showed improved compatibility and menu audio stability. The v0.16.4 release remains available as a rollback point. See [hardware QA results](docs/V017-HICODE-QA.md). [Download the tested QA build](https://github.com/Wir3Shark/GBARunner3Enhanced/actions/runs/52975769735/artifacts/18333154696) from its [GitHub Actions run](https://github.com/Wir3Shark/GBARunner3Enhanced/actions/runs/52975769735) (GitHub sign-in may be required; this is not a stable release).
 
 ## Caution
 
@@ -16,6 +16,7 @@ This is experimental homebrew, provided as-is and without guarantees. Use it at 
 - Lightweight, touch-first in-game bottom menu: press X to open or close it. Adjust brightness, compatible color profiles and CPU clock while playing.
 - Clock and battery status, an Advanced menu for restart-required display and core settings, and persistent menu preferences.
 - Existing color presets plus Vivid, a neutral chroma-enhancing profile. Vivid is not currently based on the AGB-001 correction profile.
+- Upstream HiCode ROM execution, JIT and save-patching improvements, including the upstream Pokémon Emerald fix.
 
 ## Screenshots
 
@@ -26,13 +27,24 @@ Photographs taken on a real Nintendo DSi, showing the in-game menu and experimen
 | ![Quick menu on DSi](docs/screenshots/quick-menu.webp) | ![Fit and custom bezel on DSi](docs/screenshots/fit-custom-frame.webp) | ![Stretch and scaling options on DSi](docs/screenshots/stretch-mode.webp) |
 
 
+## Compatibility improvements (v0.17.0 HiCode QA1)
+
+Initial developer testing on a DSi:
+
+- Pokémon Emerald: now boots to the title screen instead of a white screen after the BIOS intro.
+- Pokémon FireRed: the previously freezing Marowak reveal in Pokémon Tower now progresses to the battle dialogue in the tested encounter.
+- Harry Potter: noticeably reduced audio issues; the previously observed sound drops when opening the menu were no longer noticed in this test.
+- Existing menu and bezel features continue to work in the tested scenarios.
+
+These are observations from the tested build, not a comprehensive compatibility certification. Fire Emblem 6, modified ROMs, save/reload across titles and broader hardware coverage still need individually documented results.
+
 ## Known limitations
 
 | Area | Limitation |
 | --- | --- |
 | Pokémon | Slight motion jitter during background scrolling. |
-| Harry Potter | Motion jitter and occasional audio crackling, including with the menu enabled but closed. |
-| Display scaling | Fit, Stretch and anti-shimmer modes are experimental; behavior may vary by game. |
+| Harry Potter | Fit motion jitter remains; menu-open audio drops were not observed in initial HiCode QA, but audio stability requires broader testing. |
+| Display scaling | Fit scrolling is still less smooth than Native. Fit, Stretch and anti-shimmer modes remain experimental; behavior may vary by game. |
 | In-game menu | May affect performance in some titles. |
 | Color profiles | Live switching is not supported in all rendering modes. |
 | Compatibility | Primarily tested on DSi; other hardware and games require further testing. |
@@ -41,9 +53,9 @@ For troubleshooting, compare with Native mode and the menu disabled.
 
 ## Install and try
 
-1. Get a tested `GBARunner3.nds` from the [Releases page](https://github.com/Wir3Shark/GBARunner3Enhanced/releases) when a binary release is available, or build the source below.
+1. Get the [tested v0.17.0 HiCode QA ZIP](https://github.com/Wir3Shark/GBARunner3Enhanced/actions/runs/52975769735/artifacts/18333154696), use the previous preview from the [Releases page](https://github.com/Wir3Shark/GBARunner3Enhanced/releases), or build the source below.
 2. Back up your existing GBARunner3 binary, settings and saves. Launch the new binary through your usual compatible loader, or replace the GBARunner3 executable that your existing setup points to. The provided binary can be renamed `GBARunner3.nds` for loaders that expect that filename.
-3. Keep your existing `/_gba/` setup and any per-game configs. Supply your own BIOS at `/_gba/bios.bin` and your own game files. Game ROMs and BIOS files are not included.
+3. Keep your existing `/_gba/` setup. For HiCode QA, merge the included `_gba/configs/` files into the SD card's `/_gba/configs/` directory after backing up existing files; do not overwrite unrelated per-game configurations. Supply your own BIOS at `/_gba/bios.bin` and your own game files. Game ROMs and BIOS files are not included.
 4. To enable the bottom menu and get a native-resolution baseline, merge the following fields into the existing `/_gba/gbarunner3.json` (do not discard unrelated settings):
 
 ```json
@@ -96,7 +108,7 @@ bash test-host.sh
 bash build.sh
 ```
 
-The host tests use GCC/G++ and Python 3. The build helper uses Docker with `devkitpro/devkitarm:20241104` (or set `CONTAINER_ENGINE=podman`). Successful target compilation produces `out/GBARunner3-v0.16.4.nds` and an ARM9 memory layout report. Alternatively, use a compatible devkitARM installation and `make -C code -j1`; the result is `code/bootstrap/GBARunner3.nds`.
+The host tests use GCC/G++ and Python 3. The build helper uses Docker with `devkitpro/devkitarm:20241104` (or set `CONTAINER_ENGINE=podman`). Successful target compilation produces `out/GBARunner3-v0.17.0-hicode-qa1.nds` and an ARM9 memory layout report. Alternatively, use a compatible devkitARM installation and `make -C code -j1`; the result is `code/bootstrap/GBARunner3.nds`.
 
 See [changelog](CHANGELOG.md) for this preview's changes and [release packaging](docs/RELEASING.md) for distribution instructions. Host tests model geometry, input, settings and timing paths but do not replace physical hardware testing.
 
