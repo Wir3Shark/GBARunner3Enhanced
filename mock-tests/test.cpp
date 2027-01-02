@@ -116,7 +116,7 @@ void checkColorPalette(const u16* expected){
     for(unsigned i=0;i<512;++i) assert(palette[i]==expected[gShadowPalette[i]&0x7FFF]);
 }
 void checkColorTables(){
-    for(unsigned profile=0;profile<13;++profile){
+    for(unsigned profile=0;profile<=static_cast<unsigned>(GbaColorCorrection::Agb001Vivid);++profile){
         auto* preset=cprof_getColorProfile(static_cast<GbaColorCorrection>(profile));
         for(int gamma=0;gamma<5;++gamma){
             if(preset) clut_initColorCorrection(preset,gamma);
@@ -140,6 +140,36 @@ void checkColorTables(){
         if(std::max({rr,gg,bb})-std::min({rr,gg,bb})>std::max({r,g,b})-std::min({r,g,b})+8) ++enhanced;
     }
     assert(enhanced>10000);
+    // Compare AGB Vivid with the same AGB-001 correction and white-point
+    // normalization, not with raw GBA RGB. Test every input at every gamma.
+    const auto* agb=cprof_getColorProfile(GbaColorCorrection::Agb001);
+    const auto* vividAgb=cprof_getColorProfile(GbaColorCorrection::Agb001Vivid);
+    assert(vividAgb->correctedVivid && !vividAgb->vivid);
+    auto unpack=[](unsigned v, int& r, int& g, int& b) {
+        r=(v&31)*255/31; g=(((v>>5)&31)*2+(v>>15))*255/63; b=((v>>10)&31)*255/31;
+    };
+    for(int gamma=0;gamma<5;++gamma) {
+        ColorProfile reference=*agb;
+        if(gamma==0) reference.luminance=1;
+        clut_buildColorCorrectionRange(__dsi_color_lut,&reference,gamma,0,COLOR_LUT_SIZE);
+        clut_initColorCorrection(vividAgb,gamma);
+        assert(gColorLut[0]==0);
+        if(gamma==0) assert(gColorLut[0x7FFF]==0xFFFF);
+        unsigned increased=0; int maxLumaError=0;
+        for(unsigned i=0;i<COLOR_LUT_SIZE;++i) {
+            int r,g,b,rr,gg,bb;
+            unpack(__dsi_color_lut[i],r,g,b);
+            unpack(gColorLut[i],rr,gg,bb);
+            maxLumaError=std::max(maxLumaError,std::abs(luma(r,g,b)-luma(rr,gg,bb)));
+            if((i&31)==((i>>5)&31) && (i&31)==((i>>10)&31))
+                assert(std::max({rr,gg,bb})-std::min({rr,gg,bb})<=9);
+            if(std::max({rr,gg,bb})-std::min({rr,gg,bb})>std::max({r,g,b})-std::min({r,g,b})+8)
+                ++increased;
+        }
+        assert(maxLumaError<=12);
+        assert(increased>10000);
+        if(gamma==0) std::cout<<"PASS: AGB Vivid full white, "<<increased<<" colors with chroma gain >8, maximum quantized luma delta "<<maxLumaError<<"\n";
+    }
     clut_disableColorCorrection();
     for(unsigned i=0;i<512;++i) gShadowPalette[i]=0x8000|((i*59)&0x7FFF);
     clut_activateColorCorrectionLut(gColorLut);

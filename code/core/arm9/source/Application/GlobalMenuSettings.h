@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include "AdvancedMenuModel.h"
+#include "Settings/Enums/GbaColorCorrection.h"
 
 // The original five quick-menu preferences retain their on-disk layout.
 // Advanced overrides are stored in a separately checked extension.
@@ -16,7 +17,7 @@ struct MenuPreferences
     [[gnu::always_inline]] constexpr bool IsValid() const
     {
         return scaling >= 1 && scaling <= 3 && phaseLock <= 3 &&
-            brightness >= 1 && brightness <= 16 && color <= 12 && forceDSClock <= 1;
+            brightness >= 1 && brightness <= 16 && color <= static_cast<uint32_t>(GbaColorCorrection::Agb001Vivid) && forceDSClock <= 1;
     }
 };
 

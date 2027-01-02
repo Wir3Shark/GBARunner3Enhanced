@@ -71,6 +71,13 @@ int main(){
     globalMenuStage(smooth,{},layout);
     globalMenuPoll();
     assert(globalMenuLoad(defaults)==smooth && globalMenuGetLayout()==layout);
+    constexpr MenuPreferences agbVivid{1,1,16,13,0};
+    static_assert(agbVivid.IsValid());
+    static_assert(!MenuPreferences{1,1,16,14,0}.IsValid());
+    globalMenuStage(agbVivid,{},layout);
+    globalMenuPoll();
+    assert(globalMenuLoad(defaults)==agbVivid && globalMenuGetLayout()==layout);
+    std::cout<<"PASS: AGB Vivid profile persists, out-of-range color rejected\n";
     std::cout<<"PASS: Smooth mode persists in existing 512-byte record; invalid mode rejected\n";
     std::cout<<"PASS: global defaults, two-slot persistence, reload, unchanged settings, nested IRQ/FS/game save guards, corrupt record and failed write recovery, bounded wait\n";
 }

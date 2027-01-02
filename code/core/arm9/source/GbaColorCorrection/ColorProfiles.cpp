@@ -15,7 +15,7 @@
 //};
 
 // libretro GBA AGB-001 color (sRGB).
-[[gnu::section(".ewram")]] static const ColorProfile sAgb001 =
+[[gnu::section(".ewram")]] static constexpr ColorProfile sAgb001 =
 {
     {
         { 0.905f, 0.195f, -0.1f },
@@ -142,6 +142,13 @@
     1.f, true
 };
 
+// Reuse the existing AGB-001 matrix and luminance, not the neutral Vivid preset.
+[[gnu::section(".ewram")]] static constexpr ColorProfile sAgb001Vivid = [] {
+    auto profile = sAgb001;
+    profile.correctedVivid = true;
+    return profile;
+}();
+
 // This should exactly match "Application/Settings/Enums/GbaColorCorrection.h" if updated
 static const ColorProfile* const sColorProfileLut[] =
 {
@@ -157,7 +164,8 @@ static const ColorProfile* const sColorProfileLut[] =
     /* GbaColorCorrection::VbaEmu   */ &sVbaEmu,
     /* GbaColorCorrection::NoCash   */ &sNoCash,
     /* GbaColorCorrection::mGba01   */ &sMgba01,
-    /* GbaColorCorrection::Vivid    */ &sVivid
+    /* GbaColorCorrection::Vivid    */ &sVivid,
+    /* GbaColorCorrection::Agb001Vivid */ &sAgb001Vivid
 };
 
 const ColorProfile* cprof_getColorProfile(GbaColorCorrection colorProfile)

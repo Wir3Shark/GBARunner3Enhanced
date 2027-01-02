@@ -54,21 +54,27 @@ static constexpr u16 packToRGB5(fix32<12> r, fix32<12> g, fix32<12> b)
 // to the RGB gamut rather than clipping individual channels. This keeps
 // gray/white/black neutral, and preserves luma before RGB555/6 rounding.
 [[gnu::section(".ewram.text"), gnu::noinline]]
-static u16 applyVivid(int r, int g, int b, int gammaIndex)
+static u16 boostOutputChroma(int r, int g, int b)
 {
-    // Gamma 0 is the brightest setting: retain the native tone curve.
-    if (gammaIndex > 0)
-    {
-        r = gGammaLut.Decode(gGammaLut.Encode(r), gammaIndex);
-        g = gGammaLut.Decode(gGammaLut.Encode(g), gammaIndex);
-        b = gGammaLut.Decode(gGammaLut.Encode(b), gammaIndex);
-    }
     const int y = (77*r + 150*g + 29*b + 128) >> 8;
     const int hi = std::max({r,g,b}), lo = std::min({r,g,b});
     int gain = 320; // up to +25% saturation
     if (hi > y) gain = std::min(gain, ((255-y)*256)/(hi-y));
     if (lo < y) gain = std::min(gain, (y*256)/(y-lo));
     return packToRGB5(y + (r-y)*gain/256, y + (g-y)*gain/256, y + (b-y)*gain/256);
+}
+
+[[gnu::section(".ewram.text"), gnu::noinline]]
+static u16 applyVivid(int r, int g, int b, int gammaIndex)
+{
+    // Preserve the legacy neutral Vivid output exactly.
+    if (gammaIndex > 0)
+    {
+        r = gGammaLut.Decode(gGammaLut.Encode(r), gammaIndex);
+        g = gGammaLut.Decode(gGammaLut.Encode(g), gammaIndex);
+        b = gGammaLut.Decode(gGammaLut.Encode(b), gammaIndex);
+    }
+    return boostOutputChroma(r, g, b);
 }
 
 // Main Function
@@ -92,9 +98,20 @@ static u16 applyColorCorrection(const u16 rgb5, const ColorProfile* preset, int 
     fix32<12> bLin = gGammaLut.Encode(b8);
 
     // Apply luminance
-    rLin = (rLin * preset->luminance);
-    gLin = (gLin * preset->luminance);
-    bLin = (bLin * preset->luminance);
+    // AGB Vivid at gamma 0 normalizes the white point instead of dimming
+    // the entire palette by the original AGB-001 optical luminance factor.
+    const fix32<12> luminance = preset->correctedVivid && gammaIndex == 0
+        ? fix32<12>(1) : preset->luminance;
+    rLin = (rLin * luminance);
+    gLin = (gLin * luminance);
+    bLin = (bLin * luminance);
+
+    // Avoid tiny fixed-point row-sum differences tinting neutral colors.
+    if (preset->correctedVivid && r5 == g5 && g5 == b5)
+    {
+        const int neutral = gGammaLut.Decode(rLin.Int(), gammaIndex);
+        return packToRGB5(neutral, neutral, neutral);
+    }
 
     // Apply color correction matrix
     fix32<12> outR, outG, outB;
@@ -104,6 +121,11 @@ static u16 applyColorCorrection(const u16 rgb5, const ColorProfile* preset, int 
     outR = gGammaLut.Decode(outR.Int(), gammaIndex);
     outG = gGammaLut.Decode(outG.Int(), gammaIndex);
     outB = gGammaLut.Decode(outB.Int(), gammaIndex);
+
+    // Work on the already corrected/gamma-mapped RGB channels, using a
+    // common chroma gain around weighted output luma. No second gamma pass.
+    if (preset->correctedVivid)
+        return boostOutputChroma(outR.Int(), outG.Int(), outB.Int());
 
     // Denormalize and convert to RGB8.
     return packToRGB5(outR, outG, outB);

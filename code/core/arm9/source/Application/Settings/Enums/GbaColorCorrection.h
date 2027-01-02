@@ -40,5 +40,8 @@ enum class GbaColorCorrection
     mGba01,
 
     // Contrast-preserving, white-point-neutral saturation boost.
-    Vivid
+    Vivid,
+
+    // AGB-001 correction followed by a gamut-limited chroma boost.
+    Agb001Vivid
 };

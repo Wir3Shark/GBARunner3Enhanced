@@ -89,7 +89,7 @@ int main()
     assert(nextMenuScale(GbaScalingMode::Fit) == GbaScalingMode::Stretch);
     assert(nextMenuScale(GbaScalingMode::Stretch) == GbaScalingMode::Native);
     GbaColorCorrection profile = GbaColorCorrection::None;
-    for (unsigned i=0;i<13;++i)
+    for (unsigned i=0;i<=static_cast<unsigned>(GbaColorCorrection::Agb001Vivid);++i)
     {
         assert(static_cast<unsigned>(profile)==i);
         assert(*menuColorName(profile));

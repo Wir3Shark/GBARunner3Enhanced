@@ -111,6 +111,8 @@ static bool tryParseGbaColorCorrection(const char* gbaColorCorrectionString, Gba
         gbaColorCorrection = GbaColorCorrection::mGba01;
     else if (!strcasecmp(gbaColorCorrectionString, "vivid"))
         gbaColorCorrection = GbaColorCorrection::Vivid;
+    else if (!strcasecmp(gbaColorCorrectionString, "agb001vivid"))
+        gbaColorCorrection = GbaColorCorrection::Agb001Vivid;
     else
         return false;
 

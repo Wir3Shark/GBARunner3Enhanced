@@ -15,7 +15,7 @@ This is experimental homebrew, provided as-is and without guarantees. Use it at 
 - Centered or top-aligned gameplay with a larger lower bezel; built-in Classic or custom BMP frames.
 - Lightweight, touch-first in-game bottom menu: press X to open or close it. Adjust brightness, compatible color profiles and CPU clock while playing.
 - Clock and battery status, an Advanced menu for restart-required display and core settings, and persistent menu preferences.
-- Existing color presets plus Vivid, a neutral chroma-enhancing profile. Vivid is not currently based on the AGB-001 correction profile.
+- Existing color presets plus neutral Vivid and experimental AGB Vivid, a brighter, chroma-enhanced AGB-001 profile.
 - Upstream HiCode ROM execution, JIT and save-patching improvements, including the upstream Pokémon Emerald fix.
 
 ## Screenshots
@@ -78,7 +78,7 @@ For troubleshooting, compare with Native mode and the menu disabled.
 }
 ```
 
-Press **X** in-game to open or close the menu. Use touch to select controls. Brightness, compatible color profiles and CPU clock can change on the go. Gamma is configured in JSON only: `gbaDisplayGamma` ranges from 0 (brightest) to 4 (darkest) when color correction is enabled. To try Vivid, select it in the menu or set `gbaColorCorrection` to `vivid` in JSON.
+Press **X** in-game to open or close the menu. Use touch to select controls. Brightness, compatible color profiles and CPU clock can change on the go. Gamma is configured in JSON only: `gbaDisplayGamma` ranges from 0 (brightest) to 4 (darkest) when color correction is enabled. Select VIVID for the original neutral saturation profile or AGB VIVID for the AGB-001-based profile (`gbaColorCorrection`: `agb001vivid`). AGB Vivid retains the existing correction matrix, adds up to 25% output chroma around weighted RGB luma with gamut limiting, and normalizes whites at gamma 0. This approximates luma and hue preservation in RGB, not calibrated panel luminance. The added work is limited to LUT generation; live color switching retains its existing rendering-path limitations.
 
 Advanced page 1 contains scaling, anti-shimmer, Coherent Fit, alignment and frame. Smooth is an opt-in Fit-only two-tap filter inspired by GameYob; see the [Smooth Fit QA guide](docs/V017-SMOOTH-FIT-QA.md) for the experiment, strength settings, and rollback. Pages 2 and 3 contain preferences and performance settings. These apply on the next game launch. Resume or confirmed Exit saves settings. The separate `/_gba/gbarunner3-menu.cfg` may override JSON settings; back up or rename only that file to return to JSON defaults.
 

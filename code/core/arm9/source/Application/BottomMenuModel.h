@@ -86,7 +86,7 @@ constexpr unsigned menuBrightness(unsigned current, MenuAction action)
 
 constexpr GbaColorCorrection nextMenuColorProfile(GbaColorCorrection profile, MenuAction action)
 {
-    constexpr unsigned count = static_cast<unsigned>(GbaColorCorrection::Vivid) + 1;
+    constexpr unsigned count = static_cast<unsigned>(GbaColorCorrection::Agb001Vivid) + 1;
     const unsigned index = static_cast<unsigned>(profile);
     if (action == MenuAction::ColorPrevious)
         return static_cast<GbaColorCorrection>((index + count - 1) % count);
@@ -111,6 +111,7 @@ constexpr const char* menuColorName(GbaColorCorrection profile)
         case GbaColorCorrection::NoCash: return "NOCASH";
         case GbaColorCorrection::mGba01: return "MGBA";
         case GbaColorCorrection::Vivid: return "VIVID";
+        case GbaColorCorrection::Agb001Vivid: return "AGB VIVID";
         default: return "ORIGINAL";
     }
 }

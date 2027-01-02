@@ -1,5 +1,11 @@
 # Changelog
 
+## Next QA — AGB Vivid
+
+- Add experimental AGB Vivid (`agb001vivid`) using the existing AGB-001 correction matrix and up to 25% gamut-limited output RGB chroma boost. Gamma 0 restores full whites.
+- Preserve the legacy Vivid and all other color profile IDs and LUT outputs. No gameplay rendering or audio changes.
+- Host-tested; DSi/DSi XL appearance and live selection require hardware QA. Thanks to ROMANREIGNS599 for the AGB-001 saturation/brightness feedback.
+
 ## v0.17.0-smooth-fit-qa1 — Isolated display experiment
 
 - Add opt-in SMOOTH anti-shimmer with static same-frame hardware blending in Fit.
