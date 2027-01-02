@@ -47,7 +47,7 @@ constexpr AdvancedPreferences visibleAdvanced(AdvancedPreferences p)
 constexpr unsigned kAdvancedPages = 3;
 constexpr unsigned kAdvancedNoPage = 3;
 constexpr unsigned kAdvBack = 6, kAdvReset = 7, kAdvNext = 8, kAdvNone = 9;
-constexpr unsigned advancedRows(unsigned page) { return page==0 ? 5 : page==1 ? 4 : 5; }
+constexpr unsigned advancedRows(unsigned page) { return page==0 ? 6 : page==1 ? 4 : 5; }
 constexpr unsigned advancedFlag(unsigned page,unsigned row)
 {
     constexpr unsigned ui[]={AdvTouch,AdvTouchWake,AdvStatus,AdvSkipBios};

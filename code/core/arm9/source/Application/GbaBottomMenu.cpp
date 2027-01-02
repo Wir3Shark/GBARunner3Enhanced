@@ -63,6 +63,7 @@ static bool sExitSent;
 [[gnu::section(".ewram.bss")]] static LayoutPreferences sLayout;
 [[gnu::section(".ewram.bss")]] static bool sAlignTop, sLaunchAlignTop, sCoherent, sLaunchCoherent;
 [[gnu::section(".ewram.bss")]] static unsigned sFrame, sLaunchFrame;
+[[gnu::section(".ewram.bss")]] static unsigned sSmoothStrength, sLaunchSmoothStrength, sSmoothOverride;
 
 // The original table remains active while a second one is built in
 // bounded VBlank slices. No allocation/generation in the idle menu.
@@ -427,6 +428,11 @@ static void drawActionButtons(const char* left, const char* right)
     print(kMenuActionXRight + (kMenuActionWidth - strlen(right)) / 2,kMenuActionLabelRow,right,2);
 }
 
+static bool smoothStrengthAvailable()
+{
+    return sMode==GbaScalingMode::Fit && sPhaseMode==GbaPhaseLockMode::Smooth;
+}
+
 // Three settings pages, no live diagnostic polling or counter rendering.
 [[gnu::section(".ewram.text"), gnu::noinline]]
 static void drawAdvanced()
@@ -447,11 +453,12 @@ static void drawAdvanced()
         const char* value;
         if(sAdvancedPage==0)
         {
-            name=i==0?"SCALE":i==1?"ANTI-SHIMMER":i==2?"COHERENT FIT":i==3?"ALIGNMENT":"FRAME";
+            name=i==0?"SCALE":i==1?"ANTI-SHIMMER":i==2?"COHERENT FIT":i==3?"ALIGNMENT":i==4?"FRAME":"SMOOTH STRENGTH";
             value=i==0?(sMode==GbaScalingMode::Native?"NATIVE":sMode==GbaScalingMode::Fit?"FIT":"STRETCH"):
                 i==1?(sPhaseMode==GbaPhaseLockMode::Off?"OFF":sPhaseMode==GbaPhaseLockMode::Focus?"FOCUS":sPhaseMode==GbaPhaseLockMode::Smooth?"SMOOTH":"SEAMLESS"):
                 i==2?(sCoherent?"ON":"OFF"):i==3?(sAlignTop?"TOP":"CENTER"):
-                (sFrame==0?"NONE":sFrame==1?"CLASSIC":"CUSTOM");
+                i==4?(sFrame==0?"NONE":sFrame==1?"CLASSIC":"CUSTOM"):
+                !smoothStrengthAvailable()?"N/A":sSmoothStrength==1?"LIGHT":sSmoothStrength==2?"BALANCED":"STRONG";
         }
         else
         {
@@ -460,14 +467,14 @@ static void drawAdvanced()
         }
         fill(1,row,30,2,1);
         print(2,row,name,1);
-        fill(21,row,10,2,2);
-        print(22,row,value,2);
+        const unsigned valuePal=sAdvancedPage==0 && i==5 && !smoothStrengthAvailable()?1:2;
+        fill(21,row,10,2,valuePal);
+        print(22,row,value,valuePal);
         if(buttonNavigationAllowed() && sAdvancedFocus==i) print(1,row,">",2);
     }
     if(sAdvancedPage==0)
     {
-        print(2,15,sPhaseMode==GbaPhaseLockMode::Smooth?"SMOOTH: FIT ONLY, NO FRAME":"COHERENT: FIT + FOCUS ONLY",0);
-        print(2,17,"RELAUNCH TO APPLY",0);
+        print(2,17,sPhaseMode==GbaPhaseLockMode::Smooth?"SMOOTH: FIT ONLY, NO FRAME":"COHERENT: FIT + FOCUS ONLY",0);
     }
     const char* buttons[]={"BACK","RESET","NEXT"};
     for(unsigned i=0;i<3;++i)
@@ -535,7 +542,7 @@ static void drawMenu()
         return;
     }
     const bool changed=sAlignTop!=sLaunchAlignTop || sFrame!=sLaunchFrame ||
-        sMode!=sLaunchMode || sPhaseMode!=sLaunchPhase || sCoherent!=sLaunchCoherent;
+        sMode!=sLaunchMode || sPhaseMode!=sLaunchPhase || sCoherent!=sLaunchCoherent || sSmoothStrength!=sLaunchSmoothStrength;
     if(changed && !globalMenuSavePending() && !globalMenuSaveError())
         print(1,2,"RELAUNCH TO APPLY",2);
 
@@ -645,7 +652,7 @@ static void stageMenuSettings()
     globalMenuStage({
         static_cast<u32>(sMode),
         static_cast<u32>(sPhaseMode),
-        sBrightness, static_cast<u32>(sColorActive), static_cast<u32>(!sEnhancedClock)}, sAdvanced, sLayout);
+        sBrightness, static_cast<u32>(sColorActive), static_cast<u32>(!sEnhancedClock)}, sAdvanced, sLayout, sSmoothOverride);
 }
 
 [[gnu::section(".ewram.text"), gnu::noinline]]
@@ -712,7 +719,13 @@ static void handleAdvanced(unsigned action)
             else if(action==1) sPhaseMode=gba_nextPhaseLockMode(sPhaseMode);
             else if(action==2) {sCoherent=!sCoherent;sLayout.mask|=LayoutCoherent;sLayout.coherent=sCoherent;}
             else if(action==3) {sAlignTop=!sAlignTop;sLayout.mask|=LayoutAlign;sLayout.align=sAlignTop;}
-            else {sFrame=(sFrame+1)%3;sLayout.mask|=LayoutFrame;sLayout.frame=sFrame;}
+            else if(action==4) {sFrame=(sFrame+1)%3;sLayout.mask|=LayoutFrame;sLayout.frame=sFrame;}
+            else if(smoothStrengthAvailable())
+            {
+                sSmoothStrength=sSmoothStrength%3+1;
+                sSmoothOverride=sSmoothStrength;
+            }
+            else return;
         }
         else sAdvanced.Toggle(advancedFlag(sAdvancedPage,action),sAdvancedBase);
     }
@@ -799,6 +812,8 @@ void gba_initializeBottomMenu(const DisplaySettings& settings, bool isDsi, bool 
     sAlignTop=sLaunchAlignTop=settings.alignGameTop;
     sFrame=sLaunchFrame=settings.scaledFrame;
     sCoherent=sLaunchCoherent=settings.enableCoherentFit;
+    sSmoothOverride=globalMenuGetSmoothStrength();
+    sSmoothStrength=sLaunchSmoothStrength=settings.smoothFitStrength;
     sAdvancedPage = kAdvancedNoPage;
     sFifoPriorityEnabled = settings.enableBitmapMenuArm9Priority;
     sTouchEnabled = settings.enableBottomMenuTouch;

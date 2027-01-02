@@ -8,7 +8,7 @@ Baseline: develop `d67257b4467a7ac05945cc719890cda62c1edb59` (hardware-tested Hi
 2. Replace the executable with the QA binary from this branch. Existing game-specific configs and BIOS are unchanged.
 3. Launch a game. In Advanced page 1, select **FIT**, **SMOOTH**, Coherent Fit **OFF**, and **FRAME NONE**. Resume or confirm Exit, then relaunch.
 4. The menu selection persists across restarts in the existing menu settings file.
-5. Strength defaults to 2 (Balanced). To select a different strength, add `"smoothFitStrength": 1` or `3` to your current top-level `displaySettings`. The strength is not saved by the menu and can be changed independently in JSON.
+5. Strength defaults to 2 (Balanced). In the follow-up QA build, tap **SMOOTH STRENGTH** on Advanced page 1 to cycle LIGHT, BALANCED and STRONG. This row is inactive outside FIT + SMOOTH. Close the menu and relaunch to apply. If no strength has been selected in the menu, the JSON `smoothFitStrength` (1–3) supplies the value. A saved menu selection overrides JSON; back up/remove the menu preferences file to restore JSON inheritance. The older QA1 build supports JSON only.
 
 If starting with JSON (merge these keys into your existing config, don't replace all settings):
 

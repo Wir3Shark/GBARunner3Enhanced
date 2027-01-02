@@ -375,7 +375,10 @@ int main(int argc,char** argv){
         choose(0);textAt(22,5,'S'); // Fit -> Stretch
         choose(0);textAt(22,5,'N');choose(0);textAt(22,5,'F');
         choose(1);textAt(22,7,'F');choose(1);textAt(22,7,'S');textAt(23,7,'E');
-        choose(1);textAt(22,7,'S');textAt(23,7,'M');choose(1);textAt(22,7,'O');
+        choose(1);textAt(22,7,'S');textAt(23,7,'M');
+        textAt(22,15,'B');choose(5);textAt(22,15,'S');choose(5);textAt(22,15,'L');
+        choose(5);textAt(22,15,'B');choose(5);textAt(22,15,'S');
+        choose(1);textAt(22,7,'O');textAt(22,15,'N');choose(5);textAt(22,15,'N');
         choose(2);textAt(22,9,'O');
         choose(3);textAt(22,11,'T');
         choose(4);textAt(22,13,'C');choose(4);textAt(22,13,'C');choose(4);textAt(22,13,'N');choose(4);textAt(22,13,'C');
@@ -388,9 +391,10 @@ int main(int argc,char** argv){
         auto saved=globalMenuGetAdvanced();
         assert(saved.mask==((1u<<AdvTouchWake)|(1u<<AdvJit)));
         assert((globalMenuGetLayout()==LayoutPreferences{LayoutAlign|LayoutFrame|LayoutCoherent,1,1,1}));
+        assert(globalMenuGetSmoothStrength()==3);
         openStatic(false);enter();choose(kAdvReset);choose(kAdvBack);key(MENU_INPUT_X|MENU_INPUT_Y);
         assert(!menuOpen() && globalMenuLoad({1,0,16,0,0})==basePrefs);
-        assert(globalMenuGetAdvanced().mask==0 && globalMenuGetLayout().coherent==1);
+        assert(globalMenuGetAdvanced().mask==0 && globalMenuGetLayout().coherent==1 && globalMenuGetSmoothStrength()==3);
         emu_regDispCntStore(3);dma[2]=0;key(MENU_INPUT_X);assert(fifoOpen());
         enter();textAt(2,2,'S');choose(kAdvNext);textAt(2,2,'P');choose(kAdvNext);
         choose(kAdvBack);key(MENU_INPUT_X|MENU_INPUT_Y);

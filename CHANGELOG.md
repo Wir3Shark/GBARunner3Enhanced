@@ -1,7 +1,8 @@
 # Changelog
 
-## Next QA — AGB Vivid
+## Next QA — AGB Vivid and Smooth strength menu
 
+- Expose Smooth strength (Light / Balanced / Strong) in the next-launch Scaling page; persist explicitly selected values without changing the 512-byte settings record size. Keep the row inactive outside Fit + Smooth.
 - Add experimental AGB Vivid (`agb001vivid`) using the existing AGB-001 correction matrix and up to 25% gamut-limited output RGB chroma boost. Gamma 0 restores full whites.
 - Preserve the legacy Vivid and all other color profile IDs and LUT outputs. No gameplay rendering or audio changes.
 - Host-tested; DSi/DSi XL appearance and live selection require hardware QA. Thanks to ROMANREIGNS599 for the AGB-001 saturation/brightness feedback.

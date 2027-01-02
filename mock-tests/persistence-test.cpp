@@ -77,6 +77,20 @@ int main(){
     globalMenuStage(agbVivid,{},layout);
     globalMenuPoll();
     assert(globalMenuLoad(defaults)==agbVivid && globalMenuGetLayout()==layout);
+    assert(globalMenuGetSmoothStrength()==0);
+    globalMenuStage(agbVivid,{},layout,3);globalMenuPoll();
+    assert(globalMenuLoad(defaults)==agbVivid && globalMenuGetSmoothStrength()==3);
+    globalMenuStage(agbVivid,{},layout,4);globalMenuPoll();assert(globalMenuGetSmoothStrength()==3);
+    // A corrupted strength extension must fall back to the prior complete slot.
+    std::memcpy(&slot0,mockFile,512);std::memcpy(&slot1,mockFile+512,512);
+    newest=MenuSettingsRecord::IsNewer(slot1.generation,slot0.generation)?512:0;
+    mockFile[newest+offsetof(MenuSettingsRecord,smoothStrength)]^=1;
+    assert(globalMenuLoad(defaults)==agbVivid && globalMenuGetSmoothStrength()==0);
+    globalMenuStage(agbVivid,{},layout,1);globalMenuPoll();
+    assert(globalMenuLoad(defaults)==agbVivid && globalMenuGetSmoothStrength()==1);
+    globalMenuStage(agbVivid,{},layout,0);globalMenuPoll();
+    assert(globalMenuLoad(defaults)==agbVivid && globalMenuGetSmoothStrength()==0);
+    std::cout<<"PASS: Smooth strength persistence, legacy inheritance, range and corruption recovery\n";
     std::cout<<"PASS: AGB Vivid profile persists, out-of-range color rejected\n";
     std::cout<<"PASS: Smooth mode persists in existing 512-byte record; invalid mode rejected\n";
     std::cout<<"PASS: global defaults, two-slot persistence, reload, unchanged settings, nested IRQ/FS/game save guards, corrupt record and failed write recovery, bounded wait\n";

@@ -21,6 +21,7 @@ extern u32 globalMenuTestSavedCpsr;
 [[gnu::section(".ewram.bss")]] static MenuPreferences sSaved, sDesired;
 [[gnu::section(".ewram.bss")]] static AdvancedPreferences sSavedAdvanced, sDesiredAdvanced;
 [[gnu::section(".ewram.bss")]] static LayoutPreferences sSavedLayout, sDesiredLayout;
+[[gnu::section(".ewram.bss")]] static u32 sSavedSmoothStrength, sDesiredSmoothStrength;
 [[gnu::section(".ewram.bss")]] static u32 sGeneration;
 [[gnu::section(".ewram.bss")]] static unsigned sActiveSlot, sPendingFrames;
 [[gnu::section(".ewram.bss")]] static bool sReady, sPending, sError;
@@ -49,6 +50,7 @@ MENU_CODE MenuPreferences globalMenuLoad(MenuPreferences fallback)
     sSaved = fallback;
     sSavedAdvanced = {};
     sSavedLayout = {};
+    sSavedSmoothStrength = 0;
     sReady = sPending = false;
     sError = true;
     sActiveSlot = 1; // first commit goes to slot 0
@@ -80,6 +82,7 @@ MENU_CODE MenuPreferences globalMenuLoad(MenuPreferences fallback)
             sSaved = fallback;
             sSavedAdvanced = {};
             sSavedLayout = {};
+            sSavedSmoothStrength = 0;
             return fallback;
         }
         if (sRecord.IsValid() && (!found || MenuSettingsRecord::IsNewer(sRecord.generation, sGeneration)))
@@ -89,6 +92,7 @@ MENU_CODE MenuPreferences globalMenuLoad(MenuPreferences fallback)
             sSaved = sRecord.preferences;
             sSavedAdvanced = sRecord.advanced;
             sSavedLayout = sRecord.layout;
+            sSavedSmoothStrength = sRecord.smoothStrength;
             sActiveSlot = slot;
         }
     }
@@ -101,14 +105,17 @@ MENU_CODE AdvancedPreferences globalMenuGetAdvanced() { return sSavedAdvanced; }
 
 MENU_CODE LayoutPreferences globalMenuGetLayout() { return sSavedLayout; }
 
-MENU_CODE void globalMenuStage(MenuPreferences preferences, AdvancedPreferences advanced, LayoutPreferences layout)
+MENU_CODE uint32_t globalMenuGetSmoothStrength() { return sSavedSmoothStrength; }
+
+MENU_CODE void globalMenuStage(MenuPreferences preferences, AdvancedPreferences advanced, LayoutPreferences layout, uint32_t smoothStrength)
 {
-    if (!preferences.IsValid() || !advanced.IsValid() || !layout.IsValid()) return;
+    if (!preferences.IsValid() || !advanced.IsValid() || !layout.IsValid() || smoothStrength>3) return;
     sDesired = preferences;
     sDesiredAdvanced = advanced;
     sDesiredLayout = layout;
+    sDesiredSmoothStrength = smoothStrength;
     sPendingFrames = 0;
-    sPending = !(sDesired == sSaved) || !(sDesiredAdvanced == sSavedAdvanced) || !(sDesiredLayout == sSavedLayout);
+    sPending = !(sDesired == sSaved) || !(sDesiredAdvanced == sSavedAdvanced) || !(sDesiredLayout == sSavedLayout) || sDesiredSmoothStrength != sSavedSmoothStrength;
     if (sPending && !sReady)
     {
         sError = true;
@@ -171,14 +178,21 @@ MENU_CODE void globalMenuPoll()
     sRecord.layoutMagic = MenuSettingsRecord::LayoutMagic;
     sRecord.layout = sDesiredLayout;
     sRecord.layoutChecksum = sRecord.LayoutChecksum();
+    if (sDesiredSmoothStrength)
+    {
+        sRecord.smoothMagic=MenuSettingsRecord::SmoothMagic;
+        sRecord.smoothStrength=sDesiredSmoothStrength;
+        sRecord.smoothChecksum=sRecord.SmoothChecksum();
+    }
     // Verify by a separate read. The last known-good slot is untouched.
     if (writeSlot(slot) && f_sync(&sFile) == FR_OK && readSlot(slot) &&
         sRecord.IsValid() && sRecord.generation == generation && sRecord.preferences == sDesired &&
-        sRecord.advanced == sDesiredAdvanced && sRecord.layout == sDesiredLayout)
+        sRecord.advanced == sDesiredAdvanced && sRecord.layout == sDesiredLayout && sRecord.smoothStrength == sDesiredSmoothStrength)
     {
         sSaved = sDesired;
         sSavedAdvanced = sDesiredAdvanced;
         sSavedLayout = sDesiredLayout;
+        sSavedSmoothStrength = sDesiredSmoothStrength;
         sGeneration = generation;
         sActiveSlot = slot;
         sError = false;

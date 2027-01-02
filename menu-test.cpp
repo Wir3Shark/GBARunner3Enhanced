@@ -103,7 +103,7 @@ int main()
     static_assert(alignof(BottomMenuShared) == 32);
     static_assert(offsetof(BottomMenuShared,input) == 32);
     assert(advancedHit(0,8,40)==0 && advancedHit(0,247,119)==4);
-    assert(advancedHit(0,8,88)==3 && advancedHit(0,8,104)==4 && advancedHit(0,8,120)==kAdvNone && advancedHit(2,8,119)==4 && advancedHit(2,8,120)==kAdvNone);
+    assert(advancedHit(0,8,88)==3 && advancedHit(0,8,104)==4 && advancedHit(0,8,120)==5 && advancedHit(0,8,135)==5 && advancedHit(0,8,136)==kAdvNone && advancedHit(2,8,119)==4 && advancedHit(2,8,120)==kAdvNone);
     assert(advancedHit(1,8,152)==kAdvBack && advancedHit(1,88,152)==kAdvReset &&
            advancedHit(1,168,152)==kAdvNext && advancedHit(1,248,152)==kAdvNone);
     assert(nextAdvancedFocus(0,kAdvNext)==0 && nextAdvancedFocus(2,kAdvNext)==0);

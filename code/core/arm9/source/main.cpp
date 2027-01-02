@@ -421,6 +421,7 @@ static void applyGlobalMenuSettings(const MenuPreferences& baseMenuPreferences)
         if(layout.mask&LayoutAlign) menuDisplay.alignGameTop=layout.align;
         if(layout.mask&LayoutFrame) menuDisplay.scaledFrame=layout.frame;
         if(layout.mask&LayoutCoherent) menuDisplay.enableCoherentFit=layout.coherent;
+        if (const auto strength=globalMenuGetSmoothStrength()) menuDisplay.smoothFitStrength=strength;
     }
 }
 

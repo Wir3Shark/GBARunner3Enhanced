@@ -53,7 +53,19 @@ struct alignas(32) MenuSettingsRecord
     uint32_t layoutMagic;
     LayoutPreferences layout;
     uint32_t layoutChecksum;
-    uint32_t reserved[110];
+    // Separate optional extension: old readers ignore these reserved bytes.
+    uint32_t smoothMagic, smoothStrength, smoothChecksum;
+    uint32_t reserved[107];
+    static constexpr uint32_t SmoothMagic = 0x31534247; // GBS1
+    constexpr uint32_t SmoothChecksum() const
+    {
+        return ((LayoutChecksum() ^ SmoothMagic) * 16777619u ^ smoothStrength) * 16777619u;
+    }
+    constexpr bool SmoothValid() const
+    {
+        return smoothMagic==0 ? smoothStrength==0 && smoothChecksum==0 :
+            smoothMagic==SmoothMagic && smoothStrength>=1 && smoothStrength<=3 && smoothChecksum==SmoothChecksum();
+    }
     static constexpr uint32_t LayoutMagic = 0x314C4247; // GBL1
     constexpr uint32_t LayoutChecksum() const
     {
@@ -94,7 +106,7 @@ struct alignas(32) MenuSettingsRecord
     }
     [[gnu::always_inline]] constexpr bool IsValid() const
     {
-        return magic == Magic && preferences.IsValid() && checksum == Checksum() && AdvancedValid() && LayoutValid();
+        return magic == Magic && preferences.IsValid() && checksum == Checksum() && AdvancedValid() && LayoutValid() && SmoothValid();
     }
     static constexpr bool IsNewer(uint32_t a, uint32_t b)
     {
@@ -108,7 +120,9 @@ static_assert(offsetof(MenuSettingsRecord, advancedMagic) == 32);
 MenuPreferences globalMenuLoad(MenuPreferences fallback);
 AdvancedPreferences globalMenuGetAdvanced();
 LayoutPreferences globalMenuGetLayout();
-void globalMenuStage(MenuPreferences preferences, AdvancedPreferences advanced = {}, LayoutPreferences layout = {});
+// Zero means inherit the JSON strength.
+uint32_t globalMenuGetSmoothStrength();
+void globalMenuStage(MenuPreferences preferences, AdvancedPreferences advanced = {}, LayoutPreferences layout = {}, uint32_t smoothStrength = 0);
 void globalMenuPoll();
 bool globalMenuSavePending();
 bool globalMenuSaveError();
