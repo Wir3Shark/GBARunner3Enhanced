@@ -25,7 +25,8 @@ static constexpr u32 rgb8ToRgb6(u32 value8)
     return (value8 * 63 + 128) / 255;
 }
 
-// Apply correction matrix from selected color profile
+// LUT generation only; retain the hot palette lookup table in VRAM A.
+[[gnu::section(".ewram.text"), gnu::noinline]]
 static void applyColorMatrix(const fix32<12> matrix[3][3],
                              fix32<12> r, fix32<12> g, fix32<12> b,
                              fix32<12>& outR, fix32<12>& outG, fix32<12>& outB)
@@ -77,7 +78,9 @@ static u16 applyVivid(int r, int g, int b, int gammaIndex)
     return boostOutputChroma(r, g, b);
 }
 
-// Main Function
+// LUT generation happens at launch or in bounded menu slices, never on
+// the guest palette-store hot path. Keep its code out of tight VRAM A.
+[[gnu::section(".ewram.text"), gnu::noinline]]
 static u16 applyColorCorrection(const u16 rgb5, const ColorProfile* preset, int gammaIndex)
 {
     // Extract RGB channels
@@ -132,6 +135,7 @@ static u16 applyColorCorrection(const u16 rgb5, const ColorProfile* preset, int 
 }
 
 // Generate LUT using using the selected color profile and gamma index
+[[gnu::section(".ewram.text"), gnu::noinline]]
 void clut_initColorCorrection(const ColorProfile* preset, int gammaIndex)
 {
     for (u32 i = 0; i < COLOR_LUT_SIZE; ++i)
@@ -140,6 +144,7 @@ void clut_initColorCorrection(const ColorProfile* preset, int gammaIndex)
     }
 }
 
+[[gnu::section(".ewram.text"), gnu::noinline]]
 void clut_disableColorCorrection()
 {
     for (u32 i = 0; i < COLOR_LUT_SIZE; ++i)
