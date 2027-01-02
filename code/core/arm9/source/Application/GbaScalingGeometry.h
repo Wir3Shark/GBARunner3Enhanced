@@ -42,3 +42,14 @@ constexpr GbaSeamlessReferences gba_getSeamlessReferences(GbaScalingMode mode)
     return {127, 128, g.ReferenceY() + (mode == GbaScalingMode::Fit ? 120 : 128),
                       g.ReferenceY() + (mode == GbaScalingMode::Fit ? 135 : 171)};
 }
+
+// Experimental same-frame two-tap filter, with static centered sample
+// references. Strength 1/2/3 separates the samples by 1/8, 1/4,
+// or 1/2 source pixel respectively. The two taps form a diagonal
+// (not a four-tap bilinear filter). No temporal alternation.
+constexpr GbaSeamlessReferences gba_getSmoothFitReferences(unsigned strength)
+{
+    const auto g = gba_getScalingGeometry(GbaScalingMode::Fit, true);
+    const int half = strength == 1 ? 16 : strength == 3 ? 64 : 32;
+    return {128-half, 128+half, g.ReferenceY()+128-half, g.ReferenceY()+128+half};
+}

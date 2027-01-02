@@ -37,6 +37,7 @@ extern "C" volatile u32 emu_phaseLockEnabled;
 [[gnu::section(".ewram.bss")]] static bool sAlignGameTop;
 [[gnu::section(".ewram.bss")]] static int sFitYOffset;
 [[gnu::section(".ewram.bss")]] static unsigned sFrameObjOffset;
+[[gnu::section(".ewram.bss")]] static unsigned sSmoothFitStrength;
 
 constexpr unsigned PHASE_X = 1, PHASE_FIT_Y = 2, PHASE_STRETCH_Y = 4;
 
@@ -447,7 +448,7 @@ void GbaDisplayConfigurationService::SetupScaling(const DisplaySettings& display
         reinterpret_cast<vu32*>(0x06200000)[i] = 0;
     }
 
-    _phaseLockMode = static_cast<GbaPhaseLockMode>(std::min<unsigned>(displaySettings.enablePhaseLock, 2));
+    _phaseLockMode = static_cast<GbaPhaseLockMode>(std::min<unsigned>(displaySettings.enablePhaseLock, 3));
     emu_phaseLockEnabled = 0;
     sPhaseLock.Reset();
     sVerticalPhaseLock.Reset();
@@ -471,8 +472,9 @@ void GbaDisplayConfigurationService::RestoreScaledViewport(GbaScalingMode mode)
         (mode == GbaScalingMode::Fit || mode == GbaScalingMode::Stretch);
     const bool focusFit = focus && mode == GbaScalingMode::Fit;
     const bool focusStretch = focus && mode == GbaScalingMode::Stretch;
-    const bool seamless = _phaseLockMode == GbaPhaseLockMode::Seamless &&
-        (mode == GbaScalingMode::Fit || mode == GbaScalingMode::Stretch);
+    const bool smoothFit = _phaseLockMode == GbaPhaseLockMode::Smooth && mode == GbaScalingMode::Fit;
+    const bool seamless = smoothFit || (_phaseLockMode == GbaPhaseLockMode::Seamless &&
+        (mode == GbaScalingMode::Fit || mode == GbaScalingMode::Stretch));
     auto geometry = gba_getScalingGeometry(mode, focus || seamless);
     const int centerTop=geometry.top;
     geometry.top=gba_alignedTop(centerTop,sAlignGameTop,mode);
@@ -518,7 +520,7 @@ void GbaDisplayConfigurationService::RestoreScaledViewport(GbaScalingMode mode)
     {
         // Same complete source image in both layers. No camera anchor,
         // local rectangle, moving sampling phase, CPU resampling or DMA.
-        auto refs = gba_getSeamlessReferences(mode);
+        auto refs = smoothFit ? gba_getSmoothFitReferences(sSmoothFitStrength) : gba_getSeamlessReferences(mode);
         refs.y0 -= (geometry.top-centerTop)*geometry.stepY;
         refs.y1 -= (geometry.top-centerTop)*geometry.stepY;
         setSubBg2BitmapAffine(geometry.stepX, geometry.stepY, refs.x0, refs.y0);
@@ -577,6 +579,7 @@ void GbaDisplayConfigurationService::SetupGbaScreen(const DisplaySettings& displ
 
     gba_resetScaledFrame();
     sFrameObjOffset=0;
+    sSmoothFitStrength=displaySettings.smoothFitStrength;
     sAlignGameTop=displaySettings.gbaScreen==GbaScreen::Top && displaySettings.alignGameTop;
     sFitYOffset=gba_alignedTop(kZeroCopyFitTop,sAlignGameTop,GbaScalingMode::Fit)-kZeroCopyFitTop;
     emu_scaledCaptureEnabled = 0;
@@ -585,9 +588,11 @@ void GbaDisplayConfigurationService::SetupGbaScreen(const DisplaySettings& displ
     emu_phaseLockEnabled = 0;
     // Fit Off/Focus use the tested zero-copy renderer even with the
     // quick menu enabled. Preserve the old menu-enabled Seamless
-    // fallback and all non-Fit modes; menu-disabled behavior is unchanged.
+    // fallback and all other existing modes. SMOOTH always uses the
+    // existing copied-frame path, regardless of the bottom menu setting.
     if (displaySettings.scalingMode == GbaScalingMode::Fit &&
         displaySettings.gbaScreen == GbaScreen::Top &&
+        displaySettings.enablePhaseLock != static_cast<unsigned>(GbaPhaseLockMode::Smooth) &&
         (!displaySettings.enableBottomMenu || displaySettings.enablePhaseLock != 2))
     {
         sFrameObjOffset=displaySettings.scaledFrame?4:0;

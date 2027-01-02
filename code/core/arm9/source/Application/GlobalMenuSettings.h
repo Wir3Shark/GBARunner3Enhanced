@@ -15,7 +15,7 @@ struct MenuPreferences
     }
     [[gnu::always_inline]] constexpr bool IsValid() const
     {
-        return scaling >= 1 && scaling <= 3 && phaseLock <= 2 &&
+        return scaling >= 1 && scaling <= 3 && phaseLock <= 3 &&
             brightness >= 1 && brightness <= 16 && color <= 12 && forceDSClock <= 1;
     }
 };

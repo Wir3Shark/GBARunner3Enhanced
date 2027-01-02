@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.17.0-smooth-fit-qa1 — Isolated display experiment
+
+- Add opt-in SMOOTH anti-shimmer with static same-frame hardware blending in Fit.
+- Preserve Off, Focus, Coherent Fit and legacy Seamless, including their capture routes.
+- JSON strength 1/2/3 (light/balanced/strong); default 2. Native and Stretch ignore Smooth.
+- Use the existing copied-frame path with the menu on or off; no extra copies within that path. Smooth has no bezel in this QA build.
+- Based on the hardware-tested HiCode checkpoint; no audio or CPU-core changes. Host checks passed; hardware validation pending.
+
 ## v0.17.0-hicode-qa1 — Development compatibility checkpoint
 
 - Port upstream HiCode ROM execution and save-patching changes at commit ef80000, based on v0.16.4.

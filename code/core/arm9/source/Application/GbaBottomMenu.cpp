@@ -449,7 +449,7 @@ static void drawAdvanced()
         {
             name=i==0?"SCALE":i==1?"ANTI-SHIMMER":i==2?"COHERENT FIT":i==3?"ALIGNMENT":"FRAME";
             value=i==0?(sMode==GbaScalingMode::Native?"NATIVE":sMode==GbaScalingMode::Fit?"FIT":"STRETCH"):
-                i==1?(sPhaseMode==GbaPhaseLockMode::Off?"OFF":sPhaseMode==GbaPhaseLockMode::Focus?"FOCUS":"SEAMLESS"):
+                i==1?(sPhaseMode==GbaPhaseLockMode::Off?"OFF":sPhaseMode==GbaPhaseLockMode::Focus?"FOCUS":sPhaseMode==GbaPhaseLockMode::Smooth?"SMOOTH":"SEAMLESS"):
                 i==2?(sCoherent?"ON":"OFF"):i==3?(sAlignTop?"TOP":"CENTER"):
                 (sFrame==0?"NONE":sFrame==1?"CLASSIC":"CUSTOM");
         }
@@ -466,7 +466,7 @@ static void drawAdvanced()
     }
     if(sAdvancedPage==0)
     {
-        print(2,15,"COHERENT: FIT + FOCUS ONLY",0);
+        print(2,15,sPhaseMode==GbaPhaseLockMode::Smooth?"SMOOTH: FIT ONLY, NO FRAME":"COHERENT: FIT + FOCUS ONLY",0);
         print(2,17,"RELAUNCH TO APPLY",0);
     }
     const char* buttons[]={"BACK","RESET","NEXT"};

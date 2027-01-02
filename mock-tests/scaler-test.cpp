@@ -421,6 +421,51 @@ int main()
         assert(REG_BLDCNT_SUB==0);
         svc.RestoreScaledViewport(mode);assert(REG_BLDCNT_SUB==0x0844);
     }
+    // Smooth uses the existing copied-frame path and fixed two-tap
+    // geometry with or without the menu. Never changes a reference on
+    // guest camera movement or a missed/complete capture.
+    for(unsigned strength : {1u,2u,3u})
+        for(bool align : {false,true})
+            for(bool menu : {false,true})
+            {
+                settings.scalingMode=GbaScalingMode::Fit;
+                settings.enablePhaseLock=3;
+                settings.smoothFitStrength=strength;
+                settings.alignGameTop=align;
+                settings.enableBottomMenu=menu;
+                settings.enableCoherentFit=true;
+                svc.ApplyDisplaySettings(settings);
+                const auto geo=gba_getScalingGeometry(GbaScalingMode::Fit,true);
+                const auto refs=gba_getSmoothFitReferences(strength);
+                const int top=align?2:geo.top;
+                assert(svc.GetPhaseLockMode()==GbaPhaseLockMode::Smooth);
+                assert(emu_zeroCopyFitState==ZERO_COPY_FIT_OFF && emu_scaledCaptureEnabled==1);
+                assert(emu_zeroCopyMotionEnabled==0 && emu_phaseLockEnabled==0);
+                assert(lastCMapping==MEM_VRAM_C_SUB_BG_00000 && lastDMapping==MEM_VRAM_D_LCDC);
+                assert(REG_DISPCAPCNT==0x00330000 && REG_DISPCNT_SUB==0x00016C05);
+                assert(REG_WININ_SUB==0x2C2C && REG_WINOUT_SUB==0);
+                assert(REG_BLDCNT_SUB==0x0844 && regs16[0x52/2]==0x0808);
+                assert(regs16[0x20/2]==240 && regs16[0x30/2]==240);
+                assert(regs16[0x26/2]==241 && regs16[0x36/2]==241);
+                assert(regs32[0x28/4]==static_cast<u32>(refs.x0) && regs32[0x38/4]==static_cast<u32>(refs.x1));
+                assert(regs32[0x2C/4]==static_cast<u32>(refs.y0-(top-geo.top)*geo.stepY));
+                assert(regs32[0x3C/4]==static_cast<u32>(refs.y1-(top-geo.top)*geo.stepY));
+                assert(windows[0][1]==top && windows[0][3]==top+geo.height);
+                // Restore paths must never carry Smooth blending into
+                // Native/Stretch (the option is Fit-only).
+                svc.RestoreScaledViewport(GbaScalingMode::Native);
+                for(auto& w:windows) assert(w[3]-w[1]==160);
+                assert(REG_BLDCNT_SUB==0 && emu_phaseLockEnabled==0);
+                svc.RestoreScaledViewport(GbaScalingMode::Stretch);
+                checkOff(GbaScalingMode::Stretch);
+                svc.RestoreScaledViewport(GbaScalingMode::Fit);
+                assert(REG_BLDCNT_SUB==0x0844);
+            }
+    std::cout<<"PASS: Smooth Fit copied capture, static blend, 3 strengths, menu on/off, alignment, Fit-only bypass and no phase callback\n";
+    settings.alignGameTop=false;
+    settings.enableCoherentFit=false;
+    settings.enableBottomMenu=true;
+    settings.scalingMode=GbaScalingMode::Stretch;
     settings.enablePhaseLock=false;
     svc.ApplyDisplaySettings(settings);
     assert(svc.GetPhaseLockMode()==GbaPhaseLockMode::Off);checkOff(GbaScalingMode::Stretch);

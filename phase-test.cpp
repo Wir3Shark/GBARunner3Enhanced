@@ -200,10 +200,39 @@ static void checkSeamless(GbaScalingMode mode)
     for(auto& row:originals) for(unsigned n:row) assert(n==1);
     assert(mixed==static_cast<unsigned>(256*geo.height-240*160));
 }
+static void checkSmoothFit(unsigned strength)
+{
+    const auto geo=gba_getScalingGeometry(GbaScalingMode::Fit,true);
+    const auto r=gba_getSmoothFitReferences(strength);
+    const int delta=strength==1?32:strength==3?128:64;
+    assert(r.x1-r.x0==delta && r.y1-r.y0==delta);
+    for(int top : {0,2,geo.top})
+    {
+        unsigned first[160][240]{}, second[160][240]{};
+        int yref0=r.y0-(top-geo.top)*geo.stepY;
+        int yref1=r.y1-(top-geo.top)*geo.stepY;
+        unsigned mixed=0;
+        for(int y=top;y<top+geo.height;++y)
+            for(int x=0;x<geo.width;++x)
+            {
+                const int x0=(geo.stepX*x+r.x0)/256,x1=(geo.stepX*x+r.x1)/256;
+                const int y0=(geo.stepY*y+yref0)/256,y1=(geo.stepY*y+yref1)/256;
+                assert(x0>=0 && x1<240 && x1-x0>=0 && x1-x0<=1);
+                assert(y0>=0 && y1<160 && y1-y0>=0 && y1-y0<=1);
+                ++first[y0][x0]; ++second[y1][x1];
+                mixed+=(x0!=x1 || y0!=y1);
+            }
+        for(auto& row:first) for(unsigned n:row) assert(n>=1);
+        for(auto& row:second) for(unsigned n:row) assert(n>=1);
+        assert(mixed>256u*geo.height-240u*160u);
+    }
+}
 int main()
 {
     checkSeamless(GbaScalingMode::Fit);
     checkSeamless(GbaScalingMode::Stretch);
+    for(unsigned strength : {1u,2u,3u}) checkSmoothFit(strength);
+    std::cout<<"PASS: Smooth Fit at 1/8, 1/4 and 1/2 pixel separation; both taps cover all 38400 source pixels, all alignments in range\n";
     for(unsigned p=0;p<15;++p) checkPattern(p);
     for(unsigned p=0;p<16;++p) checkVerticalPattern(p);
     for(unsigned p=0;p<5;++p) checkCenteredStretchY(p);
@@ -213,7 +242,8 @@ int main()
     checkDiagonal();
     static_assert(gba_nextPhaseLockMode(GbaPhaseLockMode::Off)==GbaPhaseLockMode::Focus);
     static_assert(gba_nextPhaseLockMode(GbaPhaseLockMode::Focus)==GbaPhaseLockMode::Seamless);
-    static_assert(gba_nextPhaseLockMode(GbaPhaseLockMode::Seamless)==GbaPhaseLockMode::Off);
+    static_assert(gba_nextPhaseLockMode(GbaPhaseLockMode::Seamless)==GbaPhaseLockMode::Smooth);
+    static_assert(gba_nextPhaseLockMode(GbaPhaseLockMode::Smooth)==GbaPhaseLockMode::Off);
     for(unsigned p=0;p<16;++p) checkFocusFit(p);
     for(unsigned p=0;p<15;++p) checkFocusStretch(p);
     static_assert(gba_getScalingGeometry(GbaScalingMode::Fit).height==171);
@@ -252,5 +282,5 @@ int main()
     assert(s.Reference()==9*16);
     s.Reset();
     assert(s.Reference()==0);
-    std::cout<<"PASS: exact 15:16 horizontal, 16:17 Fit, centered Stretch error bound, local FOCUS confinement and full source coverage, both timing modes, diagonal movement, wrap, reverse, missed copies, reset, three-state menu and exhaustive seamless source coverage\n";
+    std::cout<<"PASS: exact 15:16 horizontal, 16:17 Fit, centered Stretch error bound, local FOCUS confinement and full source coverage, both timing modes, diagonal movement, wrap, reverse, missed copies, reset, four-state menu and exhaustive seamless source coverage\n";
 }

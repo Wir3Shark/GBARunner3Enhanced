@@ -344,7 +344,8 @@ int main(int argc,char** argv){
         assert(dirtyPairs<dirtyTiles && mockVramFlushes-beforeFlushes==dirtyPairs*8);
         choose(0);textAt(22,5,'S'); // Fit -> Stretch
         choose(0);textAt(22,5,'N');choose(0);textAt(22,5,'F');
-        choose(1);textAt(22,7,'F');choose(1);textAt(22,7,'S');choose(1);textAt(22,7,'O');
+        choose(1);textAt(22,7,'F');choose(1);textAt(22,7,'S');textAt(23,7,'E');
+        choose(1);textAt(22,7,'S');textAt(23,7,'M');choose(1);textAt(22,7,'O');
         choose(2);textAt(22,9,'O');
         choose(3);textAt(22,11,'T');
         choose(4);textAt(22,13,'C');choose(4);textAt(22,13,'C');choose(4);textAt(22,13,'N');choose(4);textAt(22,13,'C');

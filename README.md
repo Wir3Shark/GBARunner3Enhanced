@@ -11,7 +11,7 @@ This is experimental homebrew, provided as-is and without guarantees. Use it at 
 ## What's included
 
 - Native (240×160), aspect-ratio Fit and experimental Stretch display modes.
-- Experimental Anti-Shimmer modes (Off, Focus, Seamless) and optional Coherent Fit for improving movement and HUD stability.
+- Experimental Anti-Shimmer modes (Off, Focus, Seamless, Smooth) and optional Coherent Fit for improving movement and HUD stability.
 - Centered or top-aligned gameplay with a larger lower bezel; built-in Classic or custom BMP frames.
 - Lightweight, touch-first in-game bottom menu: press X to open or close it. Adjust brightness, compatible color profiles and CPU clock while playing.
 - Clock and battery status, an Advanced menu for restart-required display and core settings, and persistent menu preferences.
@@ -66,6 +66,7 @@ For troubleshooting, compare with Native mode and the menu disabled.
     "scalingMode": "native",
     "antiShimmerMode": "focus",
     "enableCoherentFit": false,
+    "smoothFitStrength": 2,
     "enableBottomMenu": true,
     "enableBottomMenuTouch": true,
     "enableBottomMenuTouchWake": false,
@@ -79,7 +80,7 @@ For troubleshooting, compare with Native mode and the menu disabled.
 
 Press **X** in-game to open or close the menu. Use touch to select controls. Brightness, compatible color profiles and CPU clock can change on the go. Gamma is configured in JSON only: `gbaDisplayGamma` ranges from 0 (brightest) to 4 (darkest) when color correction is enabled. To try Vivid, select it in the menu or set `gbaColorCorrection` to `vivid` in JSON.
 
-Advanced page 1 contains scaling, anti-shimmer, Coherent Fit, alignment and frame. Pages 2 and 3 contain preferences and performance settings. These apply on the next game launch. Resume or confirmed Exit saves settings. The separate `/_gba/gbarunner3-menu.cfg` may override JSON settings; back up or rename only that file to return to JSON defaults.
+Advanced page 1 contains scaling, anti-shimmer, Coherent Fit, alignment and frame. Smooth is an opt-in Fit-only two-tap filter inspired by GameYob; see the [Smooth Fit QA guide](docs/V017-SMOOTH-FIT-QA.md) for the experiment, strength settings, and rollback. Pages 2 and 3 contain preferences and performance settings. These apply on the next game launch. Resume or confirmed Exit saves settings. The separate `/_gba/gbarunner3-menu.cfg` may override JSON settings; back up or rename only that file to return to JSON defaults.
 
 ## Custom bezels
 
@@ -95,7 +96,7 @@ Put the optional frame files in the following paths on your SD card:
 
 All four files should be 256×192 pixels, bottom-up, uncompressed 8-bit indexed BMPs, with a 256-entry palette. Only the lower band is drawn. The correct file is automatically chosen based on the active scaling and alignment.
 
-Select **Advanced → Alignment → Top or Center** and **Frame → Custom**, then relaunch the game. Classic is the built-in fallback if a custom BMP is missing or malformed. Native Top leaves a 30-pixel lower band; Fit Top leaves 20 pixels (21 for Coherent Fit). Stretch fills the display, and legacy menu-enabled Seamless Fit does not draw a bezel. See [display details](docs/ENHANCED-DISPLAY.md).
+Select **Advanced → Alignment → Top or Center** and **Frame → Custom**, then relaunch the game. Classic is the built-in fallback if a custom BMP is missing or malformed. Native Top leaves a 30-pixel lower band; Fit Top leaves 20 pixels (21 for Coherent Fit). Stretch fills the display, and legacy menu-enabled Seamless Fit and experimental Smooth Fit do not draw a bezel. See [display details](docs/ENHANCED-DISPLAY.md).
 
 ## Build from source
 

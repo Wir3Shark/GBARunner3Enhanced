@@ -35,6 +35,8 @@ int main(){
     mockFailOpen=true;assert(globalMenuLoad(defaults)==defaults && globalMenuSaveError());
     globalMenuStage(second);assert(!globalMenuSavePending());mockFailOpen=false;
     assert((!MenuPreferences{0,1,16,0,0}.IsValid()));
+    static_assert(MenuPreferences{1,3,16,0,0}.IsValid());
+    static_assert(!MenuPreferences{1,4,16,0,0}.IsValid());
     assert(MenuSettingsRecord::IsNewer(0,0xffffffffu));
     assert(!MenuSettingsRecord::IsNewer(0xffffffffu,0));
     // Upgrade a v0.12.3 record without changing its first 32 bytes.
@@ -65,5 +67,10 @@ int main(){
     unsigned newest=MenuSettingsRecord::IsNewer(slot1.generation,slot0.generation)?512:0;
     mockFile[newest+offsetof(MenuSettingsRecord,layout)+4]^=1;
     assert(globalMenuLoad(defaults)==changed && globalMenuGetLayout()==LayoutPreferences{});
+    constexpr MenuPreferences smooth{1,3,16,0,0};
+    globalMenuStage(smooth,{},layout);
+    globalMenuPoll();
+    assert(globalMenuLoad(defaults)==smooth && globalMenuGetLayout()==layout);
+    std::cout<<"PASS: Smooth mode persists in existing 512-byte record; invalid mode rejected\n";
     std::cout<<"PASS: global defaults, two-slot persistence, reload, unchanged settings, nested IRQ/FS/game save guards, corrupt record and failed write recovery, bounded wait\n";
 }

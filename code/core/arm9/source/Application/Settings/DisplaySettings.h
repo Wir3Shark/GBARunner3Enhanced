@@ -60,7 +60,7 @@ public:
     // Disable if the temporary priority change causes sound disturbances.
     bool16 enableBitmapMenuArm9Priority = true;
 
-    // Internal Anti-Shimmer mode: 0 off, 1 FOCUS, 2 uniform SEAMLESS.
+    // Internal Anti-Shimmer mode: 0 off, 1 FOCUS, 2 uniform SEAMLESS, 3 SMOOTH (Fit only).
     // Native always bypasses phase lock. On by default. The legacy
     // enableVerticalPhaseLock JSON key is no longer needed.
     u16 enablePhaseLock = 1;
@@ -99,5 +99,9 @@ public:
     // Only Native and Fit on the top screen; applied at launch.
     bool16 alignGameTop = false;
     u16 scaledFrame = 0; // 0 none, 1 classic, 2 custom BMP
+
+    // Experimental Smooth Fit: 1 light, 2 balanced, 3 strong. JSON only.
+    // Ignored by every other anti-shimmer mode.
+    u16 smoothFitStrength = 2;
 
 };

@@ -217,6 +217,12 @@ static void readDisplaySettings(const JsonObjectConst& json, DisplaySettings& di
         if (!strcasecmp(antiShimmer, "off")) displaySettings.enablePhaseLock = 0;
         else if (!strcasecmp(antiShimmer, "focus")) displaySettings.enablePhaseLock = 1;
         else if (!strcasecmp(antiShimmer, "seamless")) displaySettings.enablePhaseLock = 2;
+        else if (!strcasecmp(antiShimmer, "smooth")) displaySettings.enablePhaseLock = 3;
+    }
+    if (json["smoothFitStrength"].is<int>())
+    {
+        const int strength = json["smoothFitStrength"].as<int>();
+        if (strength >= 1 && strength <= 3) displaySettings.smoothFitStrength = strength;
     }
     readBoolSetting(json[KEY_DISPLAY_SETTINGS_PHASE_COMPLETED], displaySettings.phaseLockSampleCompletedFrame);
     displaySettings.captureVBlankDeadline = std::clamp<int>(

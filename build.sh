@@ -44,11 +44,11 @@ if [[ "$exit_code" != 0 ]]; then
     echo "Container build failed: exit $exit_code" >&2
     exit 1
 fi
-binary="$work/GBARunner3-v0.17.0-hicode-qa1.nds"
+binary="$work/GBARunner3-v0.17.0-smooth-fit-qa1.nds"
 "$engine" cp "$cid:/src/code/bootstrap/GBARunner3.nds" "$binary"
 test -s "$binary"
 mkdir -p "$root/out"
 "$engine" cp "$cid:/tmp/arm9-layout.txt" "$root/out/arm9-layout.txt"
-cp "$binary" "$root/out/GBARunner3-v0.17.0-hicode-qa1.nds"
-sha256sum "$root/out/GBARunner3-v0.17.0-hicode-qa1.nds"
-echo "Built: $root/out/GBARunner3-v0.17.0-hicode-qa1.nds"
+cp "$binary" "$root/out/GBARunner3-v0.17.0-smooth-fit-qa1.nds"
+sha256sum "$root/out/GBARunner3-v0.17.0-smooth-fit-qa1.nds"
+echo "Built: $root/out/GBARunner3-v0.17.0-smooth-fit-qa1.nds"

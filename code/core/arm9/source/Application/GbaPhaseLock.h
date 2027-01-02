@@ -25,7 +25,7 @@ constexpr int GBA_FOCUS_STRETCH_Y1 = 120;
 constexpr unsigned GBA_FOCUS_FIT_PHASE = 8;
 constexpr unsigned GBA_FOCUS_STRETCH_PHASE = 7;
 
-enum class GbaPhaseLockMode : unsigned char { Off, Focus, Seamless };
+enum class GbaPhaseLockMode : unsigned char { Off, Focus, Seamless, Smooth };
 
 constexpr GbaPhaseLockMode gba_nextPhaseLockMode(GbaPhaseLockMode mode)
 {
@@ -33,6 +33,7 @@ constexpr GbaPhaseLockMode gba_nextPhaseLockMode(GbaPhaseLockMode mode)
     {
         case GbaPhaseLockMode::Off: return GbaPhaseLockMode::Focus;
         case GbaPhaseLockMode::Focus: return GbaPhaseLockMode::Seamless;
+        case GbaPhaseLockMode::Seamless: return GbaPhaseLockMode::Smooth;
         default: return GbaPhaseLockMode::Off;
     }
 }
